@@ -17,6 +17,8 @@ Release history and source commits.
 - Keep visible RCON diagnostics independent of the tooltip preference.
 - Clarify the RCON password tooltip.
 
+**Commits:** [`6fe45d5`](https://github.com/smdz-studios/cfx-autopull/commit/6fe45d5d52c0a0f8929dc1375eef06a8a4bcbbc2) · [`92a623a`](https://github.com/smdz-studios/cfx-autopull/commit/92a623ad6b1578723b3784b33656822e1a059570)
+
 ## v0.2.4 — Development release
 
 - Add contextual help to synchronization, deployment, repository fields, RCON and application preferences in all 11 interface languages.
