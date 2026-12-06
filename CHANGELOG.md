@@ -10,6 +10,13 @@ Release history and source commits.
 
 ---
 
+## v0.2.5 — Development release
+
+- Remove redundant information glyphs that may render as squares.
+- Add a persistent, localized Show tooltips setting, enabled by default.
+- Keep visible RCON diagnostics independent of the tooltip preference.
+- Clarify the RCON password tooltip.
+
 ## v0.2.4 — Development release
 
 - Add contextual help to synchronization, deployment, repository fields, RCON and application preferences in all 11 interface languages.

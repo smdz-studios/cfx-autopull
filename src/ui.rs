@@ -2,6 +2,21 @@ use crate::{config::{self, Config, Repository, StoredCredential}, credentials, d
 use eframe::egui;
 use std::{collections::VecDeque, time::{Duration, Instant}};
 
+trait Tooltip {
+    fn help(self, enabled: bool, text: &str) -> Self;
+    fn disabled_help(self, enabled: bool, text: &str) -> Self;
+}
+
+impl Tooltip for egui::Response {
+    fn help(self, enabled: bool, text: &str) -> Self {
+        if enabled { self.on_hover_text(text) } else { self }
+    }
+
+    fn disabled_help(self, enabled: bool, text: &str) -> Self {
+        if enabled { self.on_disabled_hover_text(text) } else { self }
+    }
+}
+
 pub struct App {
     config: Config,
     password: String,
@@ -123,6 +138,7 @@ impl eframe::App for App {
         let previous_config = self.config.clone();
         let previous_password = self.password.clone();
         let language = self.config.language;
+        let show_tooltips = self.config.show_tooltips;
         let t = |key: &'static str| language.text(key);
         let busy = self.runtime.busy();
         self.health.update(ctx, &self.config.endpoint, &self.password, busy);
@@ -136,7 +152,7 @@ impl eframe::App for App {
                     let icon = egui::Image::new(egui::include_image!("../assets/icons/settings.svg"))
                         .fit_to_exact_size(egui::vec2(20.0, 20.0))
                         .tint(ui.visuals().text_color());
-                    if ui.add(egui::ImageButton::new(icon)) .on_hover_text(t("tip.settings")).clicked() {
+                    if ui.add(egui::ImageButton::new(icon)) .help(show_tooltips, t("tip.settings")).clicked() {
                         self.settings_open = !self.settings_open;
                         self.credits_open = false;
                     }
@@ -149,7 +165,7 @@ impl eframe::App for App {
         egui::TopBottomPanel::bottom("activity").resizable(true).default_height(180.0).show(ctx, |ui| {
             ui.horizontal(|ui| {
                 ui.heading(t("Activity"));
-                if ui.button(t("Clear")).on_hover_text(t("tip.clear")).clicked() { self.logs.clear(); }
+                if ui.button(t("Clear")).help(show_tooltips, t("tip.clear")).clicked() { self.logs.clear(); }
             });
             ui.scope(|ui| {
                 ui.spacing_mut().scroll.floating = false;
@@ -166,8 +182,8 @@ impl eframe::App for App {
 
         egui::CentralPanel::default().show(ctx, |ui| {
             ui.horizontal(|ui| {
-                ui.checkbox(&mut self.config.automatic, t("Automatic sync")).on_hover_text(t("tip.automatic"));
-                if ui.add_enabled(!busy, egui::Button::new(t("Sync now"))).on_hover_text(t("tip.sync")).on_disabled_hover_text(t("tip.sync")).clicked() { action = Some(Mode::Sync); }
+                ui.checkbox(&mut self.config.automatic, t("Automatic sync")).help(show_tooltips, t("tip.automatic"));
+                if ui.add_enabled(!busy, egui::Button::new(t("Sync now"))).help(show_tooltips, t("tip.sync")).disabled_help(show_tooltips, t("tip.sync")).clicked() { action = Some(Mode::Sync); }
                 ui.label(if busy { t("Working...") } else if self.config.automatic { t("Monitoring") } else { t("Paused") });
             });
             ui.separator();
@@ -182,21 +198,21 @@ impl eframe::App for App {
                             crate::health::Status::Checking => egui::Color32::from_rgb(234, 179, 8),
                             crate::health::Status::Unconfigured => ui.visuals().weak_text_color(),
                         };
-                        ui.label(t(status.label())).on_hover_text(t(self.health.detail.unwrap_or("RCON checked every 30 seconds")));
+                        ui.label(t(status.label())).help(show_tooltips, t(self.health.detail.unwrap_or("RCON checked every 30 seconds")));
                         let (rect, _) = ui.allocate_exact_size(egui::vec2(12.0, 12.0), egui::Sense::hover());
                         ui.painter().circle_filled(rect.center(), 4.0, color);
                     });
                 });
                 ui.horizontal(|ui| {
-                    ui.label(t("RCON endpoint")).on_hover_text(t("tip.endpoint"));
-                    if ui.text_edit_singleline(&mut self.config.endpoint).on_hover_text(t("tip.endpoint")).changed() {
+                    ui.label(t("RCON endpoint")).help(show_tooltips, t("tip.endpoint"));
+                    if ui.text_edit_singleline(&mut self.config.endpoint).help(show_tooltips, t("tip.endpoint")).changed() {
                         self.password.clear();
                         self.config.credential = None;
                         self.credential_unavailable = false;
                     }
-                    ui.label(t("Password")).on_hover_text(t("tip.password"));
-                    ui.add(egui::TextEdit::singleline(&mut self.password).password(true)).on_hover_text(t("tip.password"));
-                    if ui.button(t("Test RCON")).on_hover_text(t("tip.test")).clicked() {
+                    ui.label(t("Password")).help(show_tooltips, t("tip.password"));
+                    ui.add(egui::TextEdit::singleline(&mut self.password).password(true)).help(show_tooltips, t("tip.password"));
+                    if ui.button(t("Test RCON")).help(show_tooltips, t("tip.test")).clicked() {
                         self.health.retry(&self.config.endpoint, &self.password);
                         ctx.request_repaint();
                     }
@@ -206,38 +222,36 @@ impl eframe::App for App {
                 }
                 ui.small(t("Settings are saved automatically. RCON passwords are protected by Windows DPAPI. Use localhost or a private network."));
                 ui.horizontal(|ui| {
-                    ui.label(t("Interval (seconds)")).on_hover_text(t("tip.interval"));
-                    ui.add(egui::DragValue::new(&mut self.config.interval).range(5..=3600)).on_hover_text(t("tip.interval"));
-                    if ui.button(t("Save settings")).on_hover_text(t("tip.save")).clicked() {
+                    ui.label(t("Interval (seconds)")).help(show_tooltips, t("tip.interval"));
+                    ui.add(egui::DragValue::new(&mut self.config.interval).range(5..=3600)).help(show_tooltips, t("tip.interval"));
+                    if ui.button(t("Save settings")).help(show_tooltips, t("tip.save")).clicked() {
                         self.save_settings(true);
                     }
                 });
                 ui.separator();
                 ui.horizontal(|ui| {
                     ui.heading(t("Repositories"));
-                    if ui.button(t("+ Add repository")).on_hover_text(t("tip.add")).clicked() { self.config.repositories.push(Repository::default()); }
+                    if ui.button(t("+ Add repository")).help(show_tooltips, t("tip.add")).clicked() { self.config.repositories.push(Repository::default()); }
                 });
                 let mut remove = None;
                 egui::ScrollArea::vertical().show(ui, |ui| {
                     for (i, repo) in self.config.repositories.iter_mut().enumerate() {
                         ui.group(|ui| {
                             ui.horizontal(|ui| {
-                                ui.checkbox(&mut repo.enabled, t("Monitor")).on_hover_text(t("tip.monitor"));
-                                ui.small("ⓘ").on_hover_text(t("tip.monitor"));
-                                ui.checkbox(&mut repo.deploy, t("Auto deploy")).on_hover_text(t("tip.deploy"));
-                                ui.small("ⓘ").on_hover_text(t("tip.deploy"));
-                                if ui.button(t("Sync resource")).on_hover_text(t("tip.one")).clicked() { action = Some(Mode::SyncOne(i)); }
-                                if ui.button(t("Remove")).on_hover_text(t("tip.remove")).clicked() { remove = Some(i); }
+                                ui.checkbox(&mut repo.enabled, t("Monitor")).help(show_tooltips, t("tip.monitor"));
+                                ui.checkbox(&mut repo.deploy, t("Auto deploy")).help(show_tooltips, t("tip.deploy"));
+                                if ui.button(t("Sync resource")).help(show_tooltips, t("tip.one")).clicked() { action = Some(Mode::SyncOne(i)); }
+                                if ui.button(t("Remove")).help(show_tooltips, t("tip.remove")).clicked() { remove = Some(i); }
                             });
                             ui.horizontal(|ui| {
-                                ui.label(t("Local root")).on_hover_text(t("tip.root"));
-                                ui.add(egui::TextEdit::singleline(&mut repo.path).desired_width(f32::INFINITY)).on_hover_text(t("tip.root"));
+                                ui.label(t("Local root")).help(show_tooltips, t("tip.root"));
+                                ui.add(egui::TextEdit::singleline(&mut repo.path).desired_width(f32::INFINITY)).help(show_tooltips, t("tip.root"));
                             });
                             ui.horizontal(|ui| {
-                                ui.label(t("Branch")).on_hover_text(t("tip.branch"));
-                                ui.text_edit_singleline(&mut repo.branch).on_hover_text(t("tip.branch"));
-                                ui.label(t("Resource")).on_hover_text(t("tip.resource"));
-                                ui.text_edit_singleline(&mut repo.resource).on_hover_text(t("tip.resource"));
+                                ui.label(t("Branch")).help(show_tooltips, t("tip.branch"));
+                                ui.text_edit_singleline(&mut repo.branch).help(show_tooltips, t("tip.branch"));
+                                ui.label(t("Resource")).help(show_tooltips, t("tip.resource"));
+                                ui.text_edit_singleline(&mut repo.resource).help(show_tooltips, t("tip.resource"));
                             });
                         });
                         ui.add_space(5.0);
@@ -263,7 +277,7 @@ impl eframe::App for App {
                     ui.set_min_width(300.0);
                     ui.heading(t("Windows startup"));
                     let mut launch = self.config.start_with_windows;
-                    if ui.add_enabled(!self.save_blocked, egui::Checkbox::new(&mut launch, t("Start with Windows"))).on_hover_text(t("tip.startup")).on_disabled_hover_text(t("tip.startup")).changed() {
+                    if ui.add_enabled(!self.save_blocked, egui::Checkbox::new(&mut launch, t("Start with Windows"))).help(show_tooltips, t("tip.startup")).disabled_help(show_tooltips, t("tip.startup")).changed() {
                         match crate::startup::set_enabled(launch) {
                             Ok(()) => {
                                 self.config.start_with_windows = launch;
@@ -273,14 +287,17 @@ impl eframe::App for App {
                         }
                     }
                     ui.add_enabled_ui(self.config.start_with_windows && !self.save_blocked, |ui| {
-                        ui.checkbox(&mut self.config.start_minimized, t("Start minimized")).on_hover_text(t("tip.minimize")).on_disabled_hover_text(t("tip.minimize"));
+                        ui.checkbox(&mut self.config.start_minimized, t("Start minimized")).help(show_tooltips, t("tip.minimize")).disabled_help(show_tooltips, t("tip.minimize"));
                         ui.small(t("Automatic sync continues when minimized if enabled."));
                     });
                     ui.add_space(10.0);
                     ui.separator();
                     ui.add_space(6.0);
                     ui.heading(t("Appearance"));
-                    if ui.checkbox(&mut self.config.dark, t("Dark mode")).on_hover_text(t("tip.theme")).changed() {
+                    if ui.checkbox(&mut self.config.show_tooltips, t("Show tooltips")).help(show_tooltips, t("tip.tooltips")).changed() {
+                        ctx.request_repaint();
+                    }
+                    if ui.checkbox(&mut self.config.dark, t("Dark mode")).help(show_tooltips, t("tip.theme")).changed() {
                         ctx.set_visuals(if self.config.dark { egui::Visuals::dark() } else { egui::Visuals::light() });
                     }
                     ui.add_space(10.0);
@@ -296,8 +313,8 @@ impl eframe::App for App {
                                 let flag = egui::Image::new(crate::icons::flag(option))
                                     .fit_to_exact_size(egui::vec2(24.0, 16.0))
                                     .sense(egui::Sense::click());
-                                let flag_clicked = ui.add(flag).on_hover_text(t("tip.language")).clicked();
-                                let clicked = ui.selectable_label(selected, option.name()).on_hover_text(t("tip.language")).clicked();
+                                let flag_clicked = ui.add(flag).help(show_tooltips, t("tip.language")).clicked();
+                                let clicked = ui.selectable_label(selected, option.name()).help(show_tooltips, t("tip.language")).clicked();
                                 if flag_clicked || clicked {
                                     self.config.language = option;
                                     ctx.request_repaint();
@@ -309,7 +326,7 @@ impl eframe::App for App {
                     ui.add_space(10.0);
                     ui.separator();
                     ui.add_space(6.0);
-                    if ui.button(t("Credits")).on_hover_text(t("tip.credits")).clicked() { show_credits = true; }
+                    if ui.button(t("Credits")).help(show_tooltips, t("tip.credits")).clicked() { show_credits = true; }
                 });
             self.settings_open = open && !show_credits;
             if show_credits { self.credits_open = true; }
