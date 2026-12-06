@@ -15,6 +15,7 @@ pub struct App {
     next: Instant,
     worker: Option<Receiver<Event>>,
     logs: VecDeque<String>,
+    health: crate::health::Health,
 }
 
 impl App {
@@ -40,7 +41,7 @@ impl App {
             saved_config: config.clone(), saved_password: password.clone(),
             config, password, save_at: None, save_blocked: error.is_some(),
             credential_unavailable: credential_error.is_some(), credits_open: false, settings_open: false,
-            next: Instant::now() + Duration::from_secs(2), worker: None, logs: VecDeque::new(),
+            next: Instant::now() + Duration::from_secs(2), worker: None, logs: VecDeque::new(), health: crate::health::Health::new(),
         };
         if let Some(e) = error {
             app.log(format!("[ERROR] Configuration: {e}. Automatic saving is disabled to protect the existing file. Use Save settings to replace it explicitly."));
@@ -149,6 +150,7 @@ impl eframe::App for App {
         let language = self.config.language;
         let t = |key: &'static str| language.text(key);
         let busy = self.worker.is_some();
+        self.health.update(ctx, &self.config.endpoint, &self.password, busy);
         let mut action = None;
         egui::TopBottomPanel::top("header").show(ctx, |ui| {
             ui.add_space(10.0);
@@ -176,7 +178,7 @@ impl eframe::App for App {
                 if ui.button(t("Clear")).clicked() { self.logs.clear(); }
             });
             egui::ScrollArea::vertical().stick_to_bottom(true).show(ui, |ui| {
-                for line in &self.logs { ui.monospace(line); }
+                for line in &self.logs { crate::log_view::show(ui, line); }
             });
         });
 
@@ -190,7 +192,21 @@ impl eframe::App for App {
             });
             ui.separator();
             ui.add_enabled_ui(!busy, |ui| {
-                ui.heading(t("Development server"));
+                ui.horizontal(|ui| {
+                    ui.heading(t("Development server"));
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        let status = self.health.status;
+                        let color = match status {
+                            crate::health::Status::Connected => egui::Color32::from_rgb(34, 197, 94),
+                            crate::health::Status::Disconnected => egui::Color32::from_rgb(239, 68, 68),
+                            crate::health::Status::Checking => egui::Color32::from_rgb(234, 179, 8),
+                            crate::health::Status::Unconfigured => ui.visuals().weak_text_color(),
+                        };
+                        ui.label(t(status.label())).on_hover_text(t("RCON checked every 30 seconds"));
+                        let (rect, _) = ui.allocate_exact_size(egui::vec2(12.0, 12.0), egui::Sense::hover());
+                        ui.painter().circle_filled(rect.center(), 4.0, color);
+                    });
+                });
                 ui.horizontal(|ui| {
                     ui.label(t("RCON endpoint"));
                     if ui.text_edit_singleline(&mut self.config.endpoint).changed() {
@@ -329,6 +345,10 @@ impl eframe::App for App {
                     ui.add_space(6.0);
                 });
             self.credits_open = open;
+        }
+        if self.config.endpoint != previous_config.endpoint || self.password != previous_password {
+            self.health.invalidate(&self.config.endpoint, &self.password);
+            ctx.request_repaint();
         }
         if self.config != previous_config || self.password != previous_password {
             if !self.save_blocked {

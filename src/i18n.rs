@@ -65,6 +65,11 @@ impl Language {
 
     pub fn text(self, key: &'static str) -> &'static str {
         let translations = match key {
+            "Not configured" => ["Not configured", "Sin configurar", "Nicht konfiguriert", "Non configuré", "Não configurado", "Não configurado", "Non configurato", "Niet geconfigureerd", "Nie skonfigurowano", "Yapılandırılmadı", "Не настроено"],
+            "Checking RCON" => ["Checking RCON", "Comprobando RCON", "RCON wird geprüft", "Vérification RCON", "A verificar RCON", "Verificando RCON", "Verifica RCON", "RCON controleren", "Sprawdzanie RCON", "RCON denetleniyor", "Проверка RCON"],
+            "RCON connected" => ["RCON connected", "RCON conectado", "RCON verbunden", "RCON connecté", "RCON ligado", "RCON conectado", "RCON connesso", "RCON verbonden", "RCON połączony", "RCON bağlı", "RCON подключён"],
+            "RCON unavailable" => ["RCON unavailable", "RCON no disponible", "RCON nicht verfügbar", "RCON indisponible", "RCON indisponível", "RCON indisponível", "RCON non disponibile", "RCON niet beschikbaar", "RCON niedostępny", "RCON kullanılamıyor", "RCON недоступен"],
+            "RCON checked every 30 seconds" => ["RCON checked every 30 seconds", "RCON comprobado cada 30 segundos", "RCON wird alle 30 Sekunden geprüft", "RCON vérifié toutes les 30 secondes", "RCON verificado a cada 30 segundos", "RCON verificado a cada 30 segundos", "RCON verificato ogni 30 secondi", "RCON elke 30 seconden gecontroleerd", "RCON sprawdzany co 30 sekund", "RCON her 30 saniyede denetlenir", "RCON проверяется каждые 30 секунд"],
             "Settings" => ["Settings", "Ajustes", "Einstellungen", "Paramètres", "Definições", "Configurações", "Impostazioni", "Instellingen", "Ustawienia", "Ayarlar", "Настройки"],
             "Appearance" => ["Appearance", "Apariencia", "Darstellung", "Apparence", "Aparência", "Aparência", "Aspetto", "Weergave", "Wygląd", "Görünüm", "Внешний вид"],
             "Choose your preferred language" => ["Choose your preferred language", "Elige tu idioma preferido", "Wähle deine bevorzugte Sprache", "Choisissez votre langue préférée", "Escolha o seu idioma", "Escolha seu idioma", "Scegli la lingua preferita", "Kies je voorkeurstaal", "Wybierz preferowany język", "Tercih ettiğiniz dili seçin", "Выберите предпочитаемый язык"],

@@ -35,6 +35,11 @@ fn send(addr: SocketAddr, password: &str, command: &str) -> Result<(), String> {
     Ok(())
 }
 
+pub fn probe(endpoint: &str, password: &str) -> Result<(), String> {
+    let addr = validate(endpoint, password)?;
+    send(addr, password, "sv_maxclients")
+}
+
 pub fn deploy(endpoint: &str, password: &str, resource: &str) -> Result<(), String> {
     if !valid_resource(resource) { return Err("Invalid resource name".into()); }
     let addr = validate(endpoint, password)?;
@@ -45,6 +50,26 @@ pub fn deploy(endpoint: &str, password: &str, resource: &str) -> Result<(), Stri
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn probe_authenticates_without_deploying() {
+        let server = UdpSocket::bind("127.0.0.1:0").unwrap();
+        server.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+        let endpoint = server.local_addr().unwrap().to_string();
+        let worker = std::thread::spawn(move || {
+            let mut buffer = [0; 1024];
+            for response in [b"\xff\xff\xff\xffprint sv_maxclients = 48\n".as_slice(),
+                             b"\xff\xff\xff\xffprint Invalid password.\n".as_slice()] {
+                let (len, peer) = server.recv_from(&mut buffer).unwrap();
+                assert_eq!(&buffer[..4], &[255; 4]);
+                assert_eq!(&buffer[4..len], b"rcon example-password sv_maxclients\0");
+                server.send_to(response, peer).unwrap();
+            }
+        });
+        assert!(probe(&endpoint, "example-password").is_ok());
+        assert!(probe(&endpoint, "example-password").is_err());
+        worker.join().unwrap();
+    }
+
     #[test]
     fn sends_refresh_then_ensure_over_udp() {
         let server = UdpSocket::bind("127.0.0.1:0").unwrap();

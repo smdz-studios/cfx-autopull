@@ -1,6 +1,8 @@
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
 mod config;
+mod health;
+mod log_view;
 mod i18n;
 mod icons;
 mod credentials;
