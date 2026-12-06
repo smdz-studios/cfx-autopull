@@ -17,6 +17,8 @@ Release history and source commits.
 - Reset the connection indicator when credentials change and show the last verified result.
 - Preserve change-only automatic deployment.
 
+**Commits:** [`89ccfe0`](https://github.com/smdz-studios/cfx-autopull/commit/89ccfe07301f2ba33306b2513e5bb72cc48d1e8b) · [`45e3460`](https://github.com/smdz-studios/cfx-autopull/commit/45e34604be1edccd3530649f2d1477bc480bdfbc)
+
 ## v1.0.0 — Initial release
 
 - Native Rust portable application for Windows x64, designed for FiveM and RedM development.
