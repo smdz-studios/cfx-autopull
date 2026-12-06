@@ -16,6 +16,8 @@ Release history and source commits.
 - Add visible information indicators next to Monitor and Auto deploy.
 - Test tooltip translation coverage.
 
+**Commits:** [`ffa57f3`](https://github.com/smdz-studios/cfx-autopull/commit/ffa57f3bbe28eb78638713a439dd768a6b8622b9) · [`841607d`](https://github.com/smdz-studios/cfx-autopull/commit/841607dce7002ecbfb0900ff8ed6fd64b9eeb226)
+
 ## v0.2.3 — Development release
 
 - Accept RCON password tokens without arbitrary punctuation restrictions and support localhost endpoints.
