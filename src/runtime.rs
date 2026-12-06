@@ -113,6 +113,22 @@ impl Drop for Runtime {
 mod tests {
     use super::*;
     #[test]
+    fn automatic_worker_runs_without_ui_frames() {
+        let config = Config { automatic: true, ..Config::default() };
+        let runtime = Runtime::new(config, String::new(), egui::Context::default());
+        let deadline = Instant::now() + Duration::from_secs(8);
+        let mut completed = false;
+        while Instant::now() < deadline {
+            if runtime.drain().iter().any(|line| line == "[INFO] Operation ended") {
+                completed = true;
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(25));
+        }
+        assert!(completed);
+    }
+
+    #[test]
     fn idle_worker_accepts_manual_request_without_ui_frames() {
         let runtime = Runtime::new(Config::default(), String::new(), egui::Context::default());
         assert!(!runtime.busy());

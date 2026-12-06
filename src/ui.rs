@@ -55,11 +55,6 @@ impl App {
             app.config.automatic = false;
             app.log(format!("[WARN] {e}. Enter the password again; monitoring is paused."));
         }
-        if app.config.start_with_windows && !crate::startup::launched_by_windows() {
-            if let Err(e) = crate::startup::set_enabled(true) {
-                app.log(format!("[WARN] Windows startup: {e}"));
-            }
-        }
         app.log("[INFO] Ready. Add local repositories to begin.".into());
         app
     }
@@ -259,7 +254,7 @@ impl eframe::App for App {
                     ui.set_min_width(300.0);
                     ui.heading(t("Windows startup"));
                     let mut launch = self.config.start_with_windows;
-                    if ui.checkbox(&mut launch, t("Start with Windows")).changed() {
+                    if ui.add_enabled(!self.save_blocked, egui::Checkbox::new(&mut launch, t("Start with Windows"))).changed() {
                         match crate::startup::set_enabled(launch) {
                             Ok(()) => {
                                 self.config.start_with_windows = launch;
@@ -268,7 +263,7 @@ impl eframe::App for App {
                             Err(e) => self.log(format!("[ERROR] Windows startup: {e}")),
                         }
                     }
-                    ui.add_enabled_ui(self.config.start_with_windows, |ui| {
+                    ui.add_enabled_ui(self.config.start_with_windows && !self.save_blocked, |ui| {
                         ui.checkbox(&mut self.config.start_minimized, t("Start minimized"));
                         ui.small(t("Automatic sync continues when minimized if enabled."));
                     });
@@ -356,6 +351,9 @@ impl eframe::App for App {
             self.runtime.configure(&self.config, &self.password);
             if !self.save_blocked {
                 self.save_at = Some(Instant::now() + Duration::from_millis(500));
+                if self.config.start_with_windows != previous_config.start_with_windows || self.config.start_minimized != previous_config.start_minimized {
+                    self.save_settings(false);
+                }
             }
         }
         if let Some(deadline) = self.save_at {
