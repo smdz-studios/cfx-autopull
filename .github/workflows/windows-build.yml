@@ -6,6 +6,8 @@ on:
     branches: [main]
     paths:
       - "src/**"
+      - "assets/icons/**"
+      - "assets/flags/**"
       - "Cargo.toml"
       - "Cargo.lock"
       - "rust-toolchain.toml"
