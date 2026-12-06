@@ -21,7 +21,7 @@ Release history and source commits.
 - Closing the window minimizes the application; explicit exit waits for active synchronization.
 - Automatic and manual checks for official GitHub releases.
 
-**Commits:** [`279885d`](https://github.com/smdz-studios/cfx-autopull/commit/279885d2bc0a3f786a5dd4151168666cbd7e88a2)
+**Commits:** [`279885d`](https://github.com/smdz-studios/cfx-autopull/commit/279885d2bc0a3f786a5dd4151168666cbd7e88a2) · [`8a2c9a7`](https://github.com/smdz-studios/cfx-autopull/commit/8a2c9a7de38d474c08e93f7683692e24b544c7d3) · [`665fedc`](https://github.com/smdz-studios/cfx-autopull/commit/665fedc75917f7871b3fd3cc4bc89b3213efdd52)
 
 ---
 
