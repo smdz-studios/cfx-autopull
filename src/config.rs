@@ -36,11 +36,12 @@ pub struct Config {
     pub window_position: Option<[i32; 2]>,
     pub window_maximized: bool,
     pub quiet_logs: bool,
+    pub tutorial_seen: bool,
 }
 
 impl Default for Config {
     fn default() -> Self {
-        Self { repositories: Vec::new(), endpoint: "127.0.0.1:30120".into(), interval: 15, dark: false, show_tooltips: true, check_updates: true, language: Language::default(), automatic: false, start_with_windows: false, start_minimized: false, credential: None, window_size: None, window_position: None, window_maximized: false, quiet_logs: true }
+        Self { repositories: Vec::new(), endpoint: "127.0.0.1:30120".into(), interval: 15, dark: false, show_tooltips: true, check_updates: true, language: Language::default(), automatic: false, start_with_windows: false, start_minimized: false, credential: None, window_size: None, window_position: None, window_maximized: false, quiet_logs: true, tutorial_seen: false }
     }
 }
 
@@ -110,6 +111,7 @@ mod tests {
         config.language = Language::Es;
         config.interval = 42;
         config.show_tooltips = false;
+        config.tutorial_seen = true;
         config.check_updates = false;
         config.start_with_windows = true;
         config.start_minimized = true;
@@ -117,6 +119,7 @@ mod tests {
         let loaded: Config = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
         assert!(loaded == config);
         assert!(!loaded.show_tooltips);
+        assert!(loaded.tutorial_seen);
         assert!(!loaded.check_updates);
         assert!(!path.with_extension("tmp").exists());
     }

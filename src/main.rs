@@ -4,6 +4,7 @@ mod config;
 mod app_icon;
 mod desktop;
 mod tray;
+mod tutorial;
 mod runtime;
 mod startup;
 mod health;

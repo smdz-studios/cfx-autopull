@@ -48,6 +48,8 @@ pub struct App {
     credential_unavailable: bool,
     credits_open: bool,
     settings_open: bool,
+    settings_page: usize,
+    tutorial: Option<crate::tutorial::Tutorial>,
     runtime: crate::runtime::Runtime,
     minimize_on_launch: bool,
     exiting: bool,
@@ -88,10 +90,11 @@ impl App {
         let minimize_on_launch = crate::startup::launched_by_windows() && config.start_with_windows && config.start_minimized;
         let runtime = crate::runtime::Runtime::new(config.clone(), password.clone(), cc.egui_ctx.clone());
         let (tray, tray_error) = match crate::tray::Tray::new(&cc.egui_ctx, config.language) { Ok(tray) => (Some(tray), None), Err(e) => (None, Some(e)) };
+        let tutorial = (!config.tutorial_seen && error.is_none()).then(crate::tutorial::Tutorial::new);
         let mut app = Self {
             saved_config: config.clone(), saved_password: password.clone(),
             config, password, save_at: None, save_blocked: error.is_some(),
-            credential_unavailable: credential_error.is_some(), credits_open: false, settings_open: false,
+            credential_unavailable: credential_error.is_some(), credits_open: false, settings_open: false, settings_page: 0, tutorial,
             runtime, minimize_on_launch, exiting: false, opening: None, logs: VecDeque::new(), log_filter: "All", log_search: String::new(), discovery: None, discovered: Vec::new(), discovery_open: false, health: crate::health::Health::new(), updates: crate::updates::Checker::new(), tray, hidden: false,
         };
         if let Some(e) = error {
@@ -250,6 +253,10 @@ impl eframe::App for App {
         self.health.update(ctx, &self.config.endpoint, &self.password, busy);
         self.updates.update(ctx, self.config.check_updates);
         let mut action = None;
+        let mut targets = [None; crate::tutorial::STEPS];
+        if self.tutorial.is_some() {
+            ctx.memory_mut(|mem| mem.set_modal_layer(egui::Modal::default_area(egui::Id::new(crate::tutorial::ID)).layer()));
+        }
         let mut desktop_error = None;
         let reports = self.runtime.reports();
         let mut discover = None;
@@ -269,7 +276,9 @@ impl eframe::App for App {
                     let icon = egui::Image::new(egui::include_image!("../assets/icons/settings.svg"))
                         .fit_to_exact_size(egui::vec2(20.0, 20.0))
                         .tint(ui.visuals().text_color());
-                    if ui.add(egui::ImageButton::new(icon)) .help(show_tooltips, t("tip.settings")).clicked() {
+                    let settings = ui.add(egui::ImageButton::new(icon)).help(show_tooltips, t("tip.settings"));
+                    targets[6] = Some(settings.rect);
+                    if settings.clicked() {
                         self.settings_open = !self.settings_open;
                         self.credits_open = false;
                     }
@@ -282,7 +291,7 @@ impl eframe::App for App {
             ui.add_space(8.0);
         });
 
-        egui::TopBottomPanel::bottom("activity").resizable(true).default_height(180.0).show(ctx, |ui| {
+        let activity_panel = egui::TopBottomPanel::bottom("activity").resizable(true).default_height(180.0).show(ctx, |ui| {
             ui.horizontal(|ui| {
                 ui.heading(t("Activity"));
                 if ui.button(t("Clear")).help(show_tooltips, t("tip.clear")).clicked() { self.logs.clear(); }
@@ -316,14 +325,17 @@ impl eframe::App for App {
             });
         });
 
+        targets[5] = Some(activity_panel.response.rect);
         egui::CentralPanel::default().show(ctx, |ui| {
-            ui.horizontal(|ui| {
+            let sync_row = ui.horizontal(|ui| {
                 ui.checkbox(&mut self.config.automatic, t("Automatic sync")).help(show_tooltips, t("tip.automatic"));
                 if ui.add_enabled(!busy, egui::Button::new(t("Sync now"))).help(show_tooltips, t("tip.sync")).disabled_help(show_tooltips, t("tip.sync")).clicked() { action = Some(Mode::Sync); }
                 ui.label(if busy { t("Working...") } else if self.config.automatic && self.runtime.offline() { t("Waiting for network") } else if self.config.automatic { t("Monitoring") } else { t("Paused") });
             });
+            targets[4] = Some(sync_row.response.rect);
             ui.separator();
             ui.add_enabled_ui(!busy, |ui| {
+                let server_group = ui.scope(|ui| {
                 ui.horizontal(|ui| {
                     ui.heading(t("Development server"));
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -364,12 +376,16 @@ impl eframe::App for App {
                         self.save_settings(true);
                     }
                 });
+                });
+                targets[1] = Some(server_group.response.rect);
                 ui.separator();
-                ui.horizontal(|ui| {
+                let repo_header = ui.horizontal(|ui| {
                     ui.heading(t("Repositories"));
                     if ui.button(t("+ Add repository")).help(show_tooltips, t("tip.add")).clicked() { self.config.repositories.push(Repository::default()); }
                     if ui.button(t("Discover repositories")).help(show_tooltips, t("Search local Git folders")).clicked() { self.discovery_open = true; if self.discovery.is_none() { discover = Some(None); } }
                 });
+                targets[2] = Some(repo_header.response.rect);
+                targets[3] = targets[2];
                 let mut remove = None;
                 egui::ScrollArea::vertical().show(ui, |ui| {
                     for (i, repo) in self.config.repositories.iter_mut().enumerate() {
@@ -391,7 +407,8 @@ impl eframe::App for App {
                                 }
                                 ui.horizontal_wrapped(|ui| {
                                     ui.checkbox(&mut repo.enabled, t("Monitor")).help(show_tooltips, t("tip.monitor"));
-                                    ui.checkbox(&mut repo.deploy, t("Auto deploy")).help(show_tooltips, t("tip.deploy"));
+                                    let deploy = ui.checkbox(&mut repo.deploy, t("Auto deploy")).help(show_tooltips, t("tip.deploy"));
+                                    if i == 0 && deploy.rect.intersects(ui.clip_rect()) { targets[3] = Some(deploy.rect.intersect(ui.clip_rect())); }
                                     if ui.button(t("Sync resource")).help(show_tooltips, t("tip.one")).clicked() { action = Some(Mode::SyncOne(i)); }
                                     if ui.button("GitHub Desktop").help(show_tooltips, t("Open in GitHub Desktop")).clicked() { if let Err(e) = crate::desktop::open_repository(std::path::Path::new(&repo.path)) { desktop_error = Some(e); } }
                                 });
@@ -592,6 +609,13 @@ impl eframe::App for App {
                 });
             self.credits_open = open;
         }
+        if let Some(tutorial) = &mut self.tutorial {
+            if tutorial.show(ctx, &mut self.config.language, &targets) {
+                self.tutorial = None;
+                self.config.tutorial_seen = true;
+                ctx.request_repaint();
+            }
+        }
         if self.config.endpoint != previous_config.endpoint || self.password != previous_password {
             self.health.invalidate(&self.config.endpoint, &self.password);
             ctx.request_repaint();
@@ -617,7 +641,7 @@ impl eframe::App for App {
                 ctx.request_repaint_after(deadline.saturating_duration_since(Instant::now()));
             }
         }
-        if let Some(mode) = action {
+        if let Some(mode) = action.filter(|_| self.tutorial.is_none()) {
             self.runtime.configure(&self.config, &self.password);
             if self.runtime.request(mode) { ctx.request_repaint(); }
         }
