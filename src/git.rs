@@ -43,7 +43,7 @@ fn run(exe: &Path, path: &Path, args: &[&str]) -> Result<String, String> {
     let status = loop {
         match child.try_wait() {
             Ok(Some(status)) => break status,
-            Ok(None) if Instant::now() < deadline => thread::sleep(Duration::from_millis(25)),
+            Ok(None) if Instant::now() < deadline => thread::sleep(Duration::from_millis(75)),
             Ok(None) => {
                 let _ = child.kill();
                 let _ = child.wait();
@@ -71,7 +71,10 @@ pub fn valid_branch(value: &str) -> bool {
         && !value.contains("..") && value.bytes().all(|b| b.is_ascii_alphanumeric() || b"-_./".contains(&b))
 }
 
-pub fn sync(exe: &Path, path: &Path, branch: &str) -> Result<bool, String> {
+#[derive(Debug, PartialEq, Eq)]
+pub enum SyncResult { UpToDate, SameTree, Updated }
+
+pub fn sync(exe: &Path, path: &Path, branch: &str) -> Result<SyncResult, String> {
     if !valid_branch(branch) { return Err("Invalid branch name".into()); }
     if path.as_os_str().is_empty() { return Err("Repository directory not configured".into()); }
     let canonical = path.canonicalize().map_err(|_| "Repository directory not found")?;
@@ -88,16 +91,18 @@ pub fn sync(exe: &Path, path: &Path, branch: &str) -> Result<bool, String> {
     let remote_ref = format!("refs/heads/{branch}");
     run(exe, &canonical, &["fetch", "--no-tags", "origin", &remote_ref])?;
     let remote = run(exe, &canonical, &["rev-parse", "FETCH_HEAD"])?;
-    if before == remote { return Ok(false); }
+    if before == remote { return Ok(SyncResult::UpToDate); }
     if run(exe, &canonical, &["branch", "--show-current"])? != branch
         || run(exe, &canonical, &["rev-parse", "HEAD"])? != before
         || !run(exe, &canonical, &["status", "--porcelain", "--untracked-files=normal"])?.is_empty() {
         return Err("Repository changed during fetch; skipped".into());
     }
+    let before_tree = run(exe, &canonical, &["rev-parse", "HEAD^{tree}"])?;
     run(exe, &canonical, &["merge", "--ff-only", &remote])?;
     let after = run(exe, &canonical, &["rev-parse", "HEAD"])?;
     if after != remote { return Err("Local branch is ahead of origin; no deployment performed".into()); }
-    Ok(before != after)
+    let after_tree = run(exe, &canonical, &["rev-parse", "HEAD^{tree}"])?;
+    Ok(if before_tree == after_tree { SyncResult::SameTree } else { SyncResult::Updated })
 }
 
 #[cfg(test)]
@@ -118,11 +123,14 @@ mod tests {
         run(&exe, &source, &["add", "resource.lua"]).unwrap();
         run(&exe, &source, &["commit", "-m", "initial"]).unwrap();
         run(&exe, temp.path(), &["clone", source.to_str().unwrap(), target.to_str().unwrap()]).unwrap();
-        assert!(!sync(&exe, &target, "main").unwrap());
+        assert_eq!(sync(&exe, &target, "main").unwrap(), SyncResult::UpToDate);
         std::fs::write(source.join("resource.lua"), "second").unwrap();
         run(&exe, &source, &["commit", "-am", "update"]).unwrap();
-        assert!(sync(&exe, &target, "main").unwrap());
+        assert_eq!(sync(&exe, &target, "main").unwrap(), SyncResult::Updated);
         assert_eq!(std::fs::read_to_string(target.join("resource.lua")).unwrap(), "second");
+        run(&exe, &source, &["commit", "--allow-empty", "-m", "metadata only"]).unwrap();
+        assert_eq!(sync(&exe, &target, "main").unwrap(), SyncResult::SameTree);
+        assert_eq!(sync(&exe, &target, "main").unwrap(), SyncResult::UpToDate);
         std::fs::write(target.join("resource.lua"), "local edit").unwrap();
         assert!(sync(&exe, &target, "main").unwrap_err().contains("Local changes"));
         assert_eq!(std::fs::read_to_string(target.join("resource.lua")).unwrap(), "local edit");

@@ -1,6 +1,8 @@
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
 mod config;
+mod runtime;
+mod startup;
 mod health;
 mod log_view;
 mod i18n;
@@ -12,8 +14,15 @@ mod deploy;
 mod ui;
 
 fn main() -> eframe::Result<()> {
+    #[cfg(windows)]
+    let _instance = match startup::Instance::acquire() {
+        Some(instance) => instance,
+        None => return Ok(()),
+    };
     let options = eframe::NativeOptions {
+        vsync: true,
         viewport: eframe::egui::ViewportBuilder::default()
+            .with_taskbar(true)
             .with_inner_size([1040.0, 720.0])
             .with_min_inner_size([760.0, 540.0]),
         ..Default::default()

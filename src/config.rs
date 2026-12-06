@@ -27,12 +27,14 @@ pub struct Config {
     pub dark: bool,
     pub language: Language,
     pub automatic: bool,
+    pub start_with_windows: bool,
+    pub start_minimized: bool,
     pub credential: Option<StoredCredential>,
 }
 
 impl Default for Config {
     fn default() -> Self {
-        Self { repositories: Vec::new(), endpoint: "127.0.0.1:30120".into(), interval: 15, dark: false, language: Language::default(), automatic: false, credential: None }
+        Self { repositories: Vec::new(), endpoint: "127.0.0.1:30120".into(), interval: 15, dark: false, language: Language::default(), automatic: false, start_with_windows: false, start_minimized: false, credential: None }
     }
 }
 
@@ -85,6 +87,8 @@ mod tests {
         assert!(config.dark);
         assert!(config.language == Language::En);
         assert!(!config.automatic);
+        assert!(!config.start_with_windows);
+        assert!(!config.start_minimized);
         assert!(config.credential.is_none());
         assert_eq!(config.repositories.len(), 1);
     }
@@ -97,6 +101,8 @@ mod tests {
         save_to(&path, &config).unwrap();
         config.language = Language::Es;
         config.interval = 42;
+        config.start_with_windows = true;
+        config.start_minimized = true;
         save_to(&path, &config).unwrap();
         let loaded: Config = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
         assert!(loaded == config);

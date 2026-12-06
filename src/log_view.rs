@@ -37,7 +37,7 @@ pub fn show(ui: &mut egui::Ui, line: &str) {
     } else {
         job.append(line, 0.0, egui::TextFormat { font_id: font, color: foreground, ..Default::default() });
     }
-    ui.label(job);
+    ui.add(egui::Label::new(job).wrap());
 }
 
 #[cfg(test)]

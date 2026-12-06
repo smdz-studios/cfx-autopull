@@ -1,6 +1,6 @@
-use crate::{config::{self, Config, Repository, StoredCredential}, credentials, deploy::{self, Event, Mode}, i18n::Language};
+use crate::{config::{self, Config, Repository, StoredCredential}, credentials, deploy::Mode, i18n::Language};
 use eframe::egui;
-use std::{collections::VecDeque, sync::mpsc::{self, Receiver}, time::{Duration, Instant}};
+use std::{collections::VecDeque, time::{Duration, Instant}};
 
 pub struct App {
     config: Config,
@@ -12,8 +12,9 @@ pub struct App {
     credential_unavailable: bool,
     credits_open: bool,
     settings_open: bool,
-    next: Instant,
-    worker: Option<Receiver<Event>>,
+    runtime: crate::runtime::Runtime,
+    minimize_on_launch: bool,
+    opening: Option<Instant>,
     logs: VecDeque<String>,
     health: crate::health::Health,
 }
@@ -37,11 +38,15 @@ impl App {
                 credential_error = Some("Saved credential does not match server endpoint".into());
             }
         }
+        let mut config = config;
+        if credential_error.is_some() { config.automatic = false; }
+        let minimize_on_launch = crate::startup::launched_by_windows() && config.start_with_windows && config.start_minimized;
+        let runtime = crate::runtime::Runtime::new(config.clone(), password.clone(), cc.egui_ctx.clone());
         let mut app = Self {
             saved_config: config.clone(), saved_password: password.clone(),
             config, password, save_at: None, save_blocked: error.is_some(),
             credential_unavailable: credential_error.is_some(), credits_open: false, settings_open: false,
-            next: Instant::now() + Duration::from_secs(2), worker: None, logs: VecDeque::new(), health: crate::health::Health::new(),
+            runtime, minimize_on_launch, opening: None, logs: VecDeque::new(), health: crate::health::Health::new(),
         };
         if let Some(e) = error {
             app.log(format!("[ERROR] Configuration: {e}. Automatic saving is disabled to protect the existing file. Use Save settings to replace it explicitly."));
@@ -49,6 +54,11 @@ impl App {
         if let Some(e) = credential_error {
             app.config.automatic = false;
             app.log(format!("[WARN] {e}. Enter the password again; monitoring is paused."));
+        }
+        if app.config.start_with_windows && !crate::startup::launched_by_windows() {
+            if let Err(e) = crate::startup::set_enabled(true) {
+                app.log(format!("[WARN] Windows startup: {e}"));
+            }
         }
         app.log("[INFO] Ready. Add local repositories to begin.".into());
         app
@@ -95,61 +105,31 @@ impl App {
         }
     }
 
-    fn start(&mut self, mode: Mode, ctx: &egui::Context) {
-        if self.worker.is_some() { return; }
-        let (tx, rx) = mpsc::channel();
-        let config = self.config.clone();
-        let password = self.password.clone();
-        let ctx = ctx.clone();
-        self.worker = Some(rx);
-        std::thread::spawn(move || {
-            deploy::run(config, password, mode, &tx);
-            let _ = tx.send(Event::Done);
-            ctx.request_repaint();
-        });
-        self.log("[INFO] Operation started".into());
+    fn poll(&mut self) {
+        for message in self.runtime.drain() { self.log(message); }
     }
 
-    fn poll(&mut self) {
-        let mut done = false;
-        let mut messages = Vec::new();
-        if let Some(rx) = &self.worker {
-            loop {
-                match rx.try_recv() {
-                    Ok(Event::Message(message)) => messages.push(message),
-                    Ok(Event::Done) => { done = true; break; }
-                    Err(mpsc::TryRecvError::Disconnected) => {
-                        done = true;
-                        messages.push("[WARN] Worker disconnected".into());
-                        break;
-                    }
-                    Err(mpsc::TryRecvError::Empty) => break,
-                }
-            }
-        }
-        for msg in messages { self.log(msg); }
-        if done {
-            self.worker = None;
-            self.next = Instant::now() + Duration::from_secs(self.config.interval.clamp(5, 3600));
-            self.log("[INFO] Operation ended".into());
-        }
-    }
 }
 
 impl eframe::App for App {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.poll();
-        if self.config.automatic && self.worker.is_none() && Instant::now() >= self.next {
-            self.start(Mode::Sync, ctx);
+        if self.minimize_on_launch {
+            self.minimize_on_launch = false;
+            ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true));
+        } else if self.opening.is_none() {
+            self.opening = Some(Instant::now());
         }
-        if self.worker.is_some() { ctx.request_repaint_after(Duration::from_millis(250)); }
-        else if self.config.automatic { ctx.request_repaint_after(self.next.saturating_duration_since(Instant::now())); }
+        if ctx.input(|i| i.viewport().minimized.unwrap_or(false)) {
+            if self.save_at.is_some() { self.save_settings(false); }
+            return;
+        }
 
         let previous_config = self.config.clone();
         let previous_password = self.password.clone();
         let language = self.config.language;
         let t = |key: &'static str| language.text(key);
-        let busy = self.worker.is_some();
+        let busy = self.runtime.busy();
         self.health.update(ctx, &self.config.endpoint, &self.password, busy);
         let mut action = None;
         egui::TopBottomPanel::top("header").show(ctx, |ui| {
@@ -165,10 +145,9 @@ impl eframe::App for App {
                         self.settings_open = !self.settings_open;
                         self.credits_open = false;
                     }
-                    ui.label("SMDZ Studios");
                 });
             });
-            ui.label("Push. Pull. Play. | FiveM & RedM");
+            ui.label("Push, Pull, Test. | FiveM & RedM");
             ui.add_space(8.0);
         });
 
@@ -177,16 +156,22 @@ impl eframe::App for App {
                 ui.heading(t("Activity"));
                 if ui.button(t("Clear")).clicked() { self.logs.clear(); }
             });
-            egui::ScrollArea::vertical().stick_to_bottom(true).show(ui, |ui| {
-                for line in &self.logs { crate::log_view::show(ui, line); }
+            ui.scope(|ui| {
+                ui.spacing_mut().scroll.floating = false;
+                egui::ScrollArea::vertical().id_salt("activity_scroll")
+                    .auto_shrink([false, false])
+                    .stick_to_bottom(true)
+                    .animated(false)
+                    .show(ui, |ui| {
+                        ui.set_min_width(ui.available_width());
+                        for line in &self.logs { crate::log_view::show(ui, line); }
+                    });
             });
         });
 
         egui::CentralPanel::default().show(ctx, |ui| {
             ui.horizontal(|ui| {
-                let was_automatic = self.config.automatic;
                 ui.checkbox(&mut self.config.automatic, t("Automatic sync"));
-                if !was_automatic && self.config.automatic { self.next = Instant::now(); ctx.request_repaint(); }
                 if ui.add_enabled(!busy, egui::Button::new(t("Sync now"))).clicked() { action = Some(Mode::Sync); }
                 ui.label(if busy { t("Working...") } else if self.config.automatic { t("Monitoring") } else { t("Paused") });
             });
@@ -237,7 +222,7 @@ impl eframe::App for App {
                             ui.horizontal(|ui| {
                                 ui.checkbox(&mut repo.enabled, t("Monitor"));
                                 ui.checkbox(&mut repo.deploy, t("Auto deploy"));
-                                if ui.button(t("Deploy only")).clicked() { action = Some(Mode::Restart(i)); }
+                                if ui.button(t("Sync resource")).clicked() { action = Some(Mode::SyncOne(i)); }
                                 if ui.button(t("Remove")).clicked() { remove = Some(i); }
                             });
                             ui.horizontal(|ui| {
@@ -260,7 +245,6 @@ impl eframe::App for App {
                 }
             });
         });
-        if let Some(mode) = action { self.start(mode, ctx); }
         if self.settings_open {
             let mut open = self.settings_open;
             let mut show_credits = false;
@@ -273,6 +257,24 @@ impl eframe::App for App {
                 .anchor(egui::Align2::RIGHT_TOP, egui::vec2(-16.0, 58.0))
                 .show(ctx, |ui| {
                     ui.set_min_width(300.0);
+                    ui.heading(t("Windows startup"));
+                    let mut launch = self.config.start_with_windows;
+                    if ui.checkbox(&mut launch, t("Start with Windows")).changed() {
+                        match crate::startup::set_enabled(launch) {
+                            Ok(()) => {
+                                self.config.start_with_windows = launch;
+                                if !launch { self.config.start_minimized = false; }
+                            }
+                            Err(e) => self.log(format!("[ERROR] Windows startup: {e}")),
+                        }
+                    }
+                    ui.add_enabled_ui(self.config.start_with_windows, |ui| {
+                        ui.checkbox(&mut self.config.start_minimized, t("Start minimized"));
+                        ui.small(t("Automatic sync continues when minimized if enabled."));
+                    });
+                    ui.add_space(10.0);
+                    ui.separator();
+                    ui.add_space(6.0);
                     ui.heading(t("Appearance"));
                     if ui.checkbox(&mut self.config.dark, t("Dark mode")).changed() {
                         ctx.set_visuals(if self.config.dark { egui::Visuals::dark() } else { egui::Visuals::light() });
@@ -325,7 +327,7 @@ impl eframe::App for App {
                         ui.add_space(8.0);
                         ui.label(t("Developed and maintained by"));
                         ui.heading("SMDZ Studios");
-                        ui.label("Push. Pull. Play.");
+                        ui.label("Push, Pull, Test.");
                     });
                     ui.add_space(12.0);
                     ui.separator();
@@ -351,6 +353,7 @@ impl eframe::App for App {
             ctx.request_repaint();
         }
         if self.config != previous_config || self.password != previous_password {
+            self.runtime.configure(&self.config, &self.password);
             if !self.save_blocked {
                 self.save_at = Some(Instant::now() + Duration::from_millis(500));
             }
@@ -360,6 +363,22 @@ impl eframe::App for App {
                 self.save_settings(false);
             } else {
                 ctx.request_repaint_after(deadline.saturating_duration_since(Instant::now()));
+            }
+        }
+        if let Some(mode) = action {
+            self.runtime.configure(&self.config, &self.password);
+            if self.runtime.request(mode) { ctx.request_repaint(); }
+        }
+        if let Some(started) = self.opening {
+            let elapsed = started.elapsed().as_secs_f32();
+            if elapsed < 0.24 {
+                let progress = (elapsed / 0.24).clamp(0.0, 1.0);
+                let alpha = ((1.0 - progress).powi(2) * 255.0) as u8;
+                let bg = ctx.style().visuals.panel_fill;
+                let color = egui::Color32::from_rgba_unmultiplied(bg.r(), bg.g(), bg.b(), alpha);
+                ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, egui::Id::new("opening_fade")))
+                    .rect_filled(ctx.screen_rect(), 0.0, color);
+                ctx.request_repaint_after(Duration::from_millis(16));
             }
         }
     }
