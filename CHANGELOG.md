@@ -10,6 +10,12 @@ Release history and source commits.
 
 ---
 
+## v0.2.4 — Development release
+
+- Add contextual help to synchronization, deployment, repository fields, RCON and application preferences in all 11 interface languages.
+- Add visible information indicators next to Monitor and Auto deploy.
+- Test tooltip translation coverage.
+
 ## v0.2.3 — Development release
 
 - Accept RCON password tokens without arbitrary punctuation restrictions and support localhost endpoints.

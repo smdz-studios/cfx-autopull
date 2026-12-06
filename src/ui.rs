@@ -136,7 +136,7 @@ impl eframe::App for App {
                     let icon = egui::Image::new(egui::include_image!("../assets/icons/settings.svg"))
                         .fit_to_exact_size(egui::vec2(20.0, 20.0))
                         .tint(ui.visuals().text_color());
-                    if ui.add(egui::ImageButton::new(icon)).on_hover_text(t("Settings")).clicked() {
+                    if ui.add(egui::ImageButton::new(icon)) .on_hover_text(t("tip.settings")).clicked() {
                         self.settings_open = !self.settings_open;
                         self.credits_open = false;
                     }
@@ -149,7 +149,7 @@ impl eframe::App for App {
         egui::TopBottomPanel::bottom("activity").resizable(true).default_height(180.0).show(ctx, |ui| {
             ui.horizontal(|ui| {
                 ui.heading(t("Activity"));
-                if ui.button(t("Clear")).clicked() { self.logs.clear(); }
+                if ui.button(t("Clear")).on_hover_text(t("tip.clear")).clicked() { self.logs.clear(); }
             });
             ui.scope(|ui| {
                 ui.spacing_mut().scroll.floating = false;
@@ -166,8 +166,8 @@ impl eframe::App for App {
 
         egui::CentralPanel::default().show(ctx, |ui| {
             ui.horizontal(|ui| {
-                ui.checkbox(&mut self.config.automatic, t("Automatic sync"));
-                if ui.add_enabled(!busy, egui::Button::new(t("Sync now"))).clicked() { action = Some(Mode::Sync); }
+                ui.checkbox(&mut self.config.automatic, t("Automatic sync")).on_hover_text(t("tip.automatic"));
+                if ui.add_enabled(!busy, egui::Button::new(t("Sync now"))).on_hover_text(t("tip.sync")).on_disabled_hover_text(t("tip.sync")).clicked() { action = Some(Mode::Sync); }
                 ui.label(if busy { t("Working...") } else if self.config.automatic { t("Monitoring") } else { t("Paused") });
             });
             ui.separator();
@@ -188,15 +188,15 @@ impl eframe::App for App {
                     });
                 });
                 ui.horizontal(|ui| {
-                    ui.label(t("RCON endpoint"));
-                    if ui.text_edit_singleline(&mut self.config.endpoint).changed() {
+                    ui.label(t("RCON endpoint")).on_hover_text(t("tip.endpoint"));
+                    if ui.text_edit_singleline(&mut self.config.endpoint).on_hover_text(t("tip.endpoint")).changed() {
                         self.password.clear();
                         self.config.credential = None;
                         self.credential_unavailable = false;
                     }
-                    ui.label(t("Password"));
-                    ui.add(egui::TextEdit::singleline(&mut self.password).password(true));
-                    if ui.button(t("Test RCON")).clicked() {
+                    ui.label(t("Password")).on_hover_text(t("tip.password"));
+                    ui.add(egui::TextEdit::singleline(&mut self.password).password(true)).on_hover_text(t("tip.password"));
+                    if ui.button(t("Test RCON")).on_hover_text(t("tip.test")).clicked() {
                         self.health.retry(&self.config.endpoint, &self.password);
                         ctx.request_repaint();
                     }
@@ -206,36 +206,38 @@ impl eframe::App for App {
                 }
                 ui.small(t("Settings are saved automatically. RCON passwords are protected by Windows DPAPI. Use localhost or a private network."));
                 ui.horizontal(|ui| {
-                    ui.label(t("Interval (seconds)"));
-                    ui.add(egui::DragValue::new(&mut self.config.interval).range(5..=3600));
-                    if ui.button(t("Save settings")).clicked() {
+                    ui.label(t("Interval (seconds)")).on_hover_text(t("tip.interval"));
+                    ui.add(egui::DragValue::new(&mut self.config.interval).range(5..=3600)).on_hover_text(t("tip.interval"));
+                    if ui.button(t("Save settings")).on_hover_text(t("tip.save")).clicked() {
                         self.save_settings(true);
                     }
                 });
                 ui.separator();
                 ui.horizontal(|ui| {
                     ui.heading(t("Repositories"));
-                    if ui.button(t("+ Add repository")).clicked() { self.config.repositories.push(Repository::default()); }
+                    if ui.button(t("+ Add repository")).on_hover_text(t("tip.add")).clicked() { self.config.repositories.push(Repository::default()); }
                 });
                 let mut remove = None;
                 egui::ScrollArea::vertical().show(ui, |ui| {
                     for (i, repo) in self.config.repositories.iter_mut().enumerate() {
                         ui.group(|ui| {
                             ui.horizontal(|ui| {
-                                ui.checkbox(&mut repo.enabled, t("Monitor"));
-                                ui.checkbox(&mut repo.deploy, t("Auto deploy"));
-                                if ui.button(t("Sync resource")).clicked() { action = Some(Mode::SyncOne(i)); }
-                                if ui.button(t("Remove")).clicked() { remove = Some(i); }
+                                ui.checkbox(&mut repo.enabled, t("Monitor")).on_hover_text(t("tip.monitor"));
+                                ui.small("ⓘ").on_hover_text(t("tip.monitor"));
+                                ui.checkbox(&mut repo.deploy, t("Auto deploy")).on_hover_text(t("tip.deploy"));
+                                ui.small("ⓘ").on_hover_text(t("tip.deploy"));
+                                if ui.button(t("Sync resource")).on_hover_text(t("tip.one")).clicked() { action = Some(Mode::SyncOne(i)); }
+                                if ui.button(t("Remove")).on_hover_text(t("tip.remove")).clicked() { remove = Some(i); }
                             });
                             ui.horizontal(|ui| {
-                                ui.label(t("Local root"));
-                                ui.add(egui::TextEdit::singleline(&mut repo.path).desired_width(f32::INFINITY));
+                                ui.label(t("Local root")).on_hover_text(t("tip.root"));
+                                ui.add(egui::TextEdit::singleline(&mut repo.path).desired_width(f32::INFINITY)).on_hover_text(t("tip.root"));
                             });
                             ui.horizontal(|ui| {
-                                ui.label(t("Branch"));
-                                ui.text_edit_singleline(&mut repo.branch);
-                                ui.label(t("Resource"));
-                                ui.text_edit_singleline(&mut repo.resource);
+                                ui.label(t("Branch")).on_hover_text(t("tip.branch"));
+                                ui.text_edit_singleline(&mut repo.branch).on_hover_text(t("tip.branch"));
+                                ui.label(t("Resource")).on_hover_text(t("tip.resource"));
+                                ui.text_edit_singleline(&mut repo.resource).on_hover_text(t("tip.resource"));
                             });
                         });
                         ui.add_space(5.0);
@@ -261,7 +263,7 @@ impl eframe::App for App {
                     ui.set_min_width(300.0);
                     ui.heading(t("Windows startup"));
                     let mut launch = self.config.start_with_windows;
-                    if ui.add_enabled(!self.save_blocked, egui::Checkbox::new(&mut launch, t("Start with Windows"))).changed() {
+                    if ui.add_enabled(!self.save_blocked, egui::Checkbox::new(&mut launch, t("Start with Windows"))).on_hover_text(t("tip.startup")).on_disabled_hover_text(t("tip.startup")).changed() {
                         match crate::startup::set_enabled(launch) {
                             Ok(()) => {
                                 self.config.start_with_windows = launch;
@@ -271,14 +273,14 @@ impl eframe::App for App {
                         }
                     }
                     ui.add_enabled_ui(self.config.start_with_windows && !self.save_blocked, |ui| {
-                        ui.checkbox(&mut self.config.start_minimized, t("Start minimized"));
+                        ui.checkbox(&mut self.config.start_minimized, t("Start minimized")).on_hover_text(t("tip.minimize")).on_disabled_hover_text(t("tip.minimize"));
                         ui.small(t("Automatic sync continues when minimized if enabled."));
                     });
                     ui.add_space(10.0);
                     ui.separator();
                     ui.add_space(6.0);
                     ui.heading(t("Appearance"));
-                    if ui.checkbox(&mut self.config.dark, t("Dark mode")).changed() {
+                    if ui.checkbox(&mut self.config.dark, t("Dark mode")).on_hover_text(t("tip.theme")).changed() {
                         ctx.set_visuals(if self.config.dark { egui::Visuals::dark() } else { egui::Visuals::light() });
                     }
                     ui.add_space(10.0);
@@ -294,8 +296,8 @@ impl eframe::App for App {
                                 let flag = egui::Image::new(crate::icons::flag(option))
                                     .fit_to_exact_size(egui::vec2(24.0, 16.0))
                                     .sense(egui::Sense::click());
-                                let flag_clicked = ui.add(flag).clicked();
-                                let clicked = ui.selectable_label(selected, option.name()).clicked();
+                                let flag_clicked = ui.add(flag).on_hover_text(t("tip.language")).clicked();
+                                let clicked = ui.selectable_label(selected, option.name()).on_hover_text(t("tip.language")).clicked();
                                 if flag_clicked || clicked {
                                     self.config.language = option;
                                     ctx.request_repaint();
@@ -307,7 +309,7 @@ impl eframe::App for App {
                     ui.add_space(10.0);
                     ui.separator();
                     ui.add_space(6.0);
-                    if ui.button(t("Credits")).clicked() { show_credits = true; }
+                    if ui.button(t("Credits")).on_hover_text(t("tip.credits")).clicked() { show_credits = true; }
                 });
             self.settings_open = open && !show_credits;
             if show_credits { self.credits_open = true; }

@@ -80,7 +80,7 @@ Click **+ Add repository**:
 
 Leave Auto deploy disabled for Git-only synchronization. Add more repositories as needed.
 
-Settings are saved automatically. Use the gear icon to change language, theme or startup preferences.
+Hover over a field, button or information icon for an explanation in your selected language. Settings are saved automatically. Use the gear icon to change language, theme or startup preferences.
 
 ## 5. Test the first update
 
