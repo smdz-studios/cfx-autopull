@@ -480,7 +480,7 @@ impl eframe::App for App {
             let mut show_credits = false;
             let mut repeat_tutorial = false;
             let mut exit = false;
-            let pages = ["General", "Appearance", "Windows startup", "Updates", "Help & about"];
+            let pages = ["General", "Appearance", "Windows startup", "Activity", "Updates", "Help & about"];
             egui::Window::new(t("Settings"))
                 .id(egui::Id::new("settings_window"))
                 .open(&mut open)
@@ -526,10 +526,6 @@ impl eframe::App for App {
                                     ctx.set_visuals(if self.config.dark { egui::Visuals::dark() } else { egui::Visuals::light() });
                                 }
                                 ui.small(t("tip.theme"));
-                                ui.add_space(10.0);
-                                ui.separator();
-                                ui.checkbox(&mut self.config.quiet_logs, t("Hide idle logs")).help(show_tooltips, t("Skip routine automatic checks in the activity log"));
-                                ui.small(t("Skip routine automatic checks in the activity log"));
                             },
                             2 => {
                                 let mut launch = self.config.start_with_windows;
@@ -553,6 +549,10 @@ impl eframe::App for App {
                                 ui.small(t("Closing the window hides the application in the notification area."));
                             },
                             3 => {
+                                ui.checkbox(&mut self.config.quiet_logs, t("Hide idle logs")).help(show_tooltips, t("Skip routine automatic checks in the activity log"));
+                                ui.small(t("Skip routine automatic checks in the activity log"));
+                            },
+                            4 => {
                                 ui.label(format!("{} {}", t("Version"), env!("CARGO_PKG_VERSION")));
                                 ui.checkbox(&mut self.config.check_updates, t("Check for updates automatically")).help(show_tooltips, t("tip.updates"));
                                 ui.small(t("tip.updates"));

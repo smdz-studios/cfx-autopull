@@ -92,9 +92,12 @@ impl Tutorial {
                 });
                 ui.add(egui::ProgressBar::new((self.step + 1) as f32 / STEPS as f32).desired_height(4.0));
                 ui.add_space(8.0);
-                ui.heading(t(TITLES[self.step]));
-                ui.add_space(5.0);
-                ui.label(t(TEXTS[self.step]));
+                ui.scope(|ui| {
+                    ui.multiply_opacity(0.35 + 0.65 * eased);
+                    ui.heading(t(TITLES[self.step]));
+                    ui.add_space(5.0);
+                    ui.label(t(TEXTS[self.step]));
+                });
                 ui.add_space(10.0);
                 if self.step == 0 {
                     let mut selected = *language;
@@ -106,7 +109,10 @@ impl Tutorial {
                             });
                         }
                     });
-                    *language = selected;
+                    if *language != selected {
+                        *language = selected;
+                        ctx.request_repaint();
+                    }
                     ui.add_space(8.0);
                 }
                 ui.separator();
@@ -117,7 +123,7 @@ impl Tutorial {
                     if ui.button(egui::RichText::new(language.text(label)).strong()).clicked() { action = Some(Navigation::Next); }
                 });
             });
-        if modal.is_top_modal && ctx.input_mut(|input| input.consume_key(egui::Modifiers::NONE, egui::Key::Escape)) { action = Some(Navigation::Skip); }
+        if modal.is_top_modal && !modal.any_popup_open && ctx.input_mut(|input| input.consume_key(egui::Modifiers::NONE, egui::Key::Escape)) { action = Some(Navigation::Skip); }
         if let Some(action) = action {
             let finished = self.navigate(action);
             ctx.request_repaint();

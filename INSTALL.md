@@ -92,7 +92,9 @@ Click **Discover repositories** to find recent GitHub Desktop repositories and l
 
 Leave Auto deploy disabled for Git-only synchronization. Add more repositories as needed.
 
-Hover over controls for an explanation in your selected language. Settings are saved automatically. Use the gear icon to change language, theme, startup preferences or disable Show tooltips.
+The first launch includes a seven-step guided tutorial with highlighted controls. Use Next or Previous at any time, or Skip tutorial. To replay it, open **Settings → Help & about → Repeat tutorial**.
+
+Settings are saved automatically. The gear opens six categories: General (language and tooltips), Appearance (theme), Windows startup, Activity, Updates and Help & about.
 
 ## 5. Test the first update
 
@@ -126,7 +128,7 @@ Automatic sync must be enabled separately. To stop monitoring without exiting, d
 
 ## 7. Update or uninstall
 
-**Update:** check for a new version in Settings → Credits or use the update notification in the header. Automatic checks can be disabled in Settings → Appearance. When an update is available, open the official release page, quit using Settings → Exit application, verify the new executable and replace the old one. Your settings are retained. The app does not download or install updates automatically.
+**Update:** check for a new version in Settings → Updates or use the update notification in the header. Automatic checks can be disabled in Settings → Updates. When an update is available, open the official release page, quit using Settings → Exit application, verify the new executable and replace the old one. Your settings are retained. The app does not download or install updates automatically.
 
 **Uninstall:** disable Start with Windows, select Settings → Exit application and delete the executable. To remove saved settings as well, back up and delete:
 

@@ -10,6 +10,15 @@ Release history and source commits.
 
 ---
 
+## v1.2.0 — Guided onboarding
+
+- Add a seven-step interactive guide with animated highlights, language selection and immediate navigation.
+- Remember tutorial completion or dismissal and allow replay from Settings.
+- Organize Settings into General, Appearance, Windows startup, Activity, Updates and Help & about.
+- Localize the tutorial and new settings controls in all 11 supported languages.
+
+**Commits:** [`c2bb4ba`](https://github.com/smdz-studios/cfx-autopull/commit/c2bb4ba76055023c3b8adf13635a368a98215196) · [`edfca65`](https://github.com/smdz-studios/cfx-autopull/commit/edfca654d3a4eb76f0471e075eec7032127adb4b)
+
 ## v1.1.0 — Desktop experience
 
 - Add a native Windows notification-area icon and menu, executable icon and persistent window geometry.

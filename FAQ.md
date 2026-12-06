@@ -87,6 +87,13 @@ Discovery reads recent repository-addition entries from GitHub Desktop's local l
 ## Settings & compatibility
 
 <details>
+<summary><strong>How do I replay the tutorial?</strong></summary>
+
+Open Settings → Help & about → Repeat tutorial. The guide is optional and does not change repository or server settings. Finishing or skipping it saves the preference for future launches.
+
+</details>
+
+<details>
 <summary><strong>Where are my settings and password stored?</strong></summary>
 
 Settings are stored in `%LOCALAPPDATA%\\CFX-AutoPull\\config.json`. Windows DPAPI protects saved passwords for the current Windows user. Changing the endpoint clears the previous password; clearing the password field removes the saved credential. Failed credential recovery pauses automatic monitoring. If configuration loading fails, automatic saving is disabled to avoid overwriting the existing file; back it up before using Save settings.

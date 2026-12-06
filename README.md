@@ -47,6 +47,7 @@ GitHub Desktop does not need to remain open. No resource restart is triggered by
 | Repository discovery | Find recent GitHub Desktop repositories and scan local folders. |
 | Activity console | Search, filter, copy and export timestamped activity; hide idle logs. |
 | Offline scheduling | Pause Git checks when Windows reports no network connection. |
+| Guided tutorial | Learn the interface step by step on first launch or replay the guide from Settings. |
 | Persistent settings | Remember repositories, server settings and preferences; protect saved passwords with Windows DPAPI. |
 | Native Rust interface | Light and dark themes, colored activity logs and 11 interface languages. |
 
