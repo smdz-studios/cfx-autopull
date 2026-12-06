@@ -18,7 +18,7 @@ Release history and source commits.
 - Notify users of newer downloadable versions without installing or replacing the executable.
 - Add version comparison and release validation tests.
 
-**Commits:** [`7b18da9`](https://github.com/smdz-studios/cfx-autopull/commit/7b18da928f35ad96321625910536788f756f3e70) · [`841066b`](https://github.com/smdz-studios/cfx-autopull/commit/841066bb760bfdf0125bc9bba0a824d1f817b7e3)
+**Commits:** [`7b18da9`](https://github.com/smdz-studios/cfx-autopull/commit/7b18da928f35ad96321625910536788f756f3e70) · [`841066b`](https://github.com/smdz-studios/cfx-autopull/commit/841066bb760bfdf0125bc9bba0a824d1f817b7e3) · [`c22e0de`](https://github.com/smdz-studios/cfx-autopull/commit/c22e0de953633bbf4a01f16b68bde8e66260454d) · [`d5bab0d`](https://github.com/smdz-studios/cfx-autopull/commit/d5bab0d7787448882cb80725130eb3b6d50d4c64)
 
 ## v0.2.5 — Development release
 
