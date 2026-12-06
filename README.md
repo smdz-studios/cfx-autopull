@@ -1,51 +1,141 @@
+<div align="center">
+
 # CFX AutoPull
 
 **Push. Pull. Play.**
 
-Native Rust desktop utility for FiveM and RedM development by SMDZ Studios.
-CFX AutoPull is proprietary freeware; see [LICENSE](LICENSE).
+A lightweight native Rust desktop companion for FiveM and RedM developers.
 
-## Status
+[![Download](https://img.shields.io/badge/Download-Windows%20x64-2563eb?style=for-the-badge)](https://github.com/smdz-studios/cfx-autopull/releases)
+[![Installation](https://img.shields.io/badge/Installation-Guide-334155?style=for-the-badge)](INSTALL.md)
+[![License](https://img.shields.io/badge/License-Proprietary-334155?style=for-the-badge)](LICENSE)
 
-CFX AutoPull is available as a Windows x64 Developer Preview. See Releases for
-published builds. Live FXServer and interactive UI testing are pending.
+[Discord](https://discord.gg/6HPcHR4N8m) · [Official store](https://smdz-studios.tebex.io/) · [Website](https://smdzstudios.com/)
 
-## Download and installation
+</div>
 
-- [Download the official release](https://github.com/smdz-studios/cfx-autopull/releases)
-- [Step-by-step installation and usage guide](INSTALL.md)
+---
 
-## Initial functionality
+## Overview
 
-- Monitor multiple local Git repositories without opening GitHub Desktop.
-- Update the selected branch using fetch and fast-forward-only merge.
-- Skip dirty worktrees, unexpected branches and divergent histories.
-- Optionally send UDP RCON refresh and ensure after an update.
-- Manual deployment retry, local settings, light/dark UI and session logs.
-- In-app language selector with saved preference (11 interface languages).
+CFX AutoPull automates the repetitive work between publishing a Git commit and
+testing a resource in-game. It monitors existing local Git repositories, applies
+safe fast-forward updates and optionally instructs FXServer to reload the resource.
 
-## Requirements
+Built and maintained by **SMDZ Studios**, using Rust and a native desktop UI.
+No Electron, Node.js or browser-based runtime is required.
 
-Git or GitHub Desktop with authenticated access to the repository. The local
-Git root must be the actual resource directory read by FXServer (or a shared
-directory). Remote file transfer is not included. Use a development server.
+> [!IMPORTANT]
+> CFX AutoPull is a developer preview. Published Windows builds pass automated
+> compilation and tests, but live FXServer integration and interactive UI validation
+> are still ongoing. Use a development server, not a live production server.
 
-Enable RCON in server.cfg with a strong password. Use localhost or a private
-network/VPN: the RCON protocol sends credentials unencrypted. Configure the
-server endpoint and password in the app. Settings are saved automatically and
-RCON credentials are encrypted using Windows DPAPI for the current Windows user.
-Automatic monitoring and resource deployment are opt-in; the monitoring switch
-is remembered and resumes when the application is reopened.
+## How it works
 
-RCON replies are not a guarantee that a resource started successfully. If
-Git updates but RCON fails, inspect the server and use Deploy only to retry.
-Do not run concurrent Git operations on monitored repositories.
+```mermaid
+flowchart LR
+    A["New remote commit"] --> B["CFX AutoPull"]
+    B --> C["Safe Git update"]
+    C --> D["RCON: refresh"]
+    D --> E["RCON: ensure resource"]
+```
+
+RCON deployment is optional. No remote file transfer is performed.
+
+## Features
+
+| Feature | Description |
+| :--- | :--- |
+| Automatic synchronization | Monitor multiple existing local repositories at configurable intervals. |
+| Safe Git updates | Fast-forward only; skip dirty worktrees, unexpected branches and divergent histories. |
+| RCON deployment | Send `refresh` and `ensure` after a successful update, or deploy manually. |
+| Persistent settings | Remember repository paths, branches, resources, server endpoint and preferences. |
+| Protected credentials | Store RCON passwords with Windows DPAPI for the current Windows user. |
+| Native interface | Rust desktop application with light and dark themes. |
+| Activity log | Inspect synchronization and deployment results in the app. |
+| Community | Access official SMDZ Studios links from the Credits window. |
+
+The v0.1.2 update adds a language selector with automatic preference persistence.
+It is available in English, Spanish, German, French, Portuguese (Portugal and
+Brazil), Italian, Dutch, Polish, Turkish and Russian. Technical logs remain in
+English. See Releases for the availability of this update.
+
+## Download
+
+Visit [GitHub Releases](https://github.com/smdz-studios/cfx-autopull/releases)
+and choose the latest published version.
+
+| File | Purpose |
+| :--- | :--- |
+| `CFX-AutoPull-Portable.exe` | Windows x64 portable application. |
+| `SHA256SUMS.txt` | Executable integrity checksum. |
+| `LICENSE.txt` | Software usage terms. |
+| `INSTALL.md` | Step-by-step guide, included in newer packages. |
+
+No Rust compiler, development tools or installation wizard are required to run
+the portable application. Git or GitHub Desktop is required for synchronization.
+
+## Getting started
+
+1. Download and open the portable executable.
+2. Clone your resource into the directory used by FXServer.
+3. Enable RCON on your development server if automatic deployment is desired.
+4. Add the repository root, branch and exact resource name in CFX AutoPull.
+5. Configure the RCON endpoint and password, then test with **Sync now** and **Deploy only**.
+6. Enable **Automatic sync** when the configuration is working.
+
+For detailed instructions, examples and troubleshooting, read the
+[installation guide](INSTALL.md).
+
+> [!CAUTION]
+> RCON uses unencrypted UDP. Use localhost or a trusted private network/VPN.
+> The application updates local files only. The FXServer must read the same
+> resource directory; RCON does not transfer files.
+> A received RCON reply does not guarantee that the resource started successfully.
+
+## Compatibility and scope
+
+| Platform or capability | Status |
+| :--- | :--- |
+| Windows x64 | Supported build target |
+| FiveM / RedM | Designed for FXServer; live validation pending |
+| Git for Windows / GitHub Desktop | Local Git executable integration |
+| Multiple local repositories | Supported |
+| Multiple RCON servers | Not yet supported |
+| Remote file transfer / automatic NUI builds | Not yet supported |
+| Installer / automatic app updater | Not yet supported |
+
+## Documentation
+
+| Document | Description |
+| :--- | :--- |
+| [Installation](INSTALL.md) | Download, setup, usage and troubleshooting. |
+| [Changelog](CHANGELOG.md) | Version history and changes. |
+| [Support](SUPPORT.md) | Where and how to ask for help. |
+| [Contributing](CONTRIBUTING.md) | Community participation and project policy. |
+| [Security](SECURITY.md) | Safe configuration and private vulnerability reporting. |
+| [License](LICENSE) | Proprietary software usage terms. |
 
 ## Development
 
-Rust stable with the Windows MSVC build tools. Maintainer commands:
-`cargo fmt --check`, `cargo check`, `cargo test`, `cargo clippy`,
-`cargo build --release`. No GitHub Actions required.
+The application is written in Rust and maintained exclusively by SMDZ Studios.
+Windows builds are checked, tested, compiled and packaged with GitHub Actions.
+External code contributions are not accepted; bug reports and suggestions are welcome.
 
-Support and vulnerability reporting: [SUPPORT.md](SUPPORT.md),
-[SECURITY.md](SECURITY.md). External code contributions are not accepted.
+## License and credits
+
+CFX AutoPull is **proprietary freeware**, not open-source software.
+The public repository allows source visibility; usage is governed by the
+[license](LICENSE). Third-party dependencies retain their respective licenses.
+
+<div align="center">
+
+**Developed and maintained by SMDZ Studios**
+
+[Discord](https://discord.gg/6HPcHR4N8m) · [Tebex](https://smdz-studios.tebex.io/) · [Website](https://smdzstudios.com/)
+
+Copyright © 2026 SMDZ Studios. All rights reserved.
+
+<sub>Independent project. Not affiliated with Cfx.re or Rockstar Games.</sub>
+
+</div>
