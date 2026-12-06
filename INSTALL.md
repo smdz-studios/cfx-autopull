@@ -13,7 +13,7 @@ Set up your first automatic resource update.
 ## 1. Download
 
 - Windows x64 and [Git](https://git-scm.com/download/win) or [GitHub Desktop](https://desktop.github.com/) are required.
-- Download **CFX-AutoPull-Portable.exe** from the [latest release](https://github.com/smdz-studios/cfx-autopull/releases/latest).
+- Download **CFX-AutoPull-Portable.exe** from the [latest official release](https://github.com/smdz-studios/cfx-autopull/releases/latest). Use unmodified official copies under the [license](LICENSE).
 - Save it in a permanent folder, such as `C:\Tools\CFX-AutoPull\`, and open it. No installer or Rust toolchain is required.
 
 To verify the executable, download `SHA256SUMS.txt` from the same release and run PowerShell in its folder:
@@ -76,7 +76,6 @@ Under **Development server**:
 | :--- | :--- | :--- |
 | RCON endpoint | `127.0.0.1:30120` | Server IP or localhost and actual UDP port. |
 | Password | Your RCON password | Same password as the FXServer startup argument. |
-| Interval (seconds) | `15` | Delay between completed checks (5–3600 seconds). |
 
 Use `127.0.0.1` when FXServer runs on the same machine. If RCON is configured, click **Test RCON** and wait for the connection indicator to turn green. Enter the password without surrounding quotation marks. The indicator reflects the last RCON test; there is no periodic RCON polling.
 
@@ -117,7 +116,7 @@ An unchanged repository or empty commit does not trigger a restart. Confirm succ
 
 ## 6. Enable automation
 
-Enable **Automatic sync** and leave the program running. Clicking the Windows close button (X) hides CFX AutoPull in the notification area next to the clock and keeps monitoring active. Left-click the icon to reopen the window; right-click for synchronization, monitoring and exit controls. If the tray cannot be created, the app minimizes to the taskbar instead.
+In the top synchronization toolbar, set **Interval (seconds)** (5–3600, default 15). It is the delay after each completed synchronization cycle. Use **Save settings** to save immediately, or let the app save automatically. Enable **Automatic sync** and leave the program running. Clicking the Windows close button (X) hides CFX AutoPull in the notification area next to the clock and keeps monitoring active. Left-click the icon to reopen the window; right-click for synchronization, monitoring and exit controls. If the tray cannot be created, the app minimizes to the taskbar instead.
 
 To launch at Windows sign-in, open **Settings**:
 

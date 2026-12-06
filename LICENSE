@@ -1,31 +1,127 @@
 CFX AutoPull
-SMDZ Studios Proprietary License
+SMDZ Studios Proprietary Software License
 
 Copyright (c) 2024 SMDZ Studios. All rights reserved.
 
-1. PERMITTED USE
+1. SCOPE AND OWNERSHIP
+
+This license applies to the original CFX AutoPull software, source code,
+object code, documentation, artwork, branding and other materials in which
+SMDZ Studios holds the relevant rights (the "Software"). Ownership remains
+with the respective rights holders. Public access to the repository does not
+place the Software in the public domain or make it open-source software.
+
+2. LIMITED PERMISSION TO USE
 
 Subject to these terms, SMDZ Studios grants you a limited, non-exclusive,
-non-transferable, revocable license to download, install and use unmodified
-official copies of CFX AutoPull without charge for your own purposes, and to
-view the publicly available source code.
+royalty-free, non-transferable and non-sublicensable license to download,
+install, run and use unmodified official releases for your own personal or
+internal professional purposes, including developing and testing commercial
+FiveM and RedM resources. You may make copies reasonably necessary for that
+authorized use and retain required backup copies. You may view the public
+source code. You may share links to the official repository and releases.
 
-2. RESTRICTIONS
+This permission does not require the purchase of another SMDZ Studios product
+and does not transfer any ownership or rights in your own resources to
+SMDZ Studios. No additional permissions are implied.
 
-Except as expressly permitted by applicable law or the GitHub Terms of
-Service, you may not modify, adapt, create derivative works from, redistribute,
-sell, sublicense, rebrand or incorporate any part of the software into another
-product without prior written permission from SMDZ Studios.
+3. RESERVED RIGHTS AND RESTRICTIONS
 
-3. RESERVED RIGHTS AND THIRD-PARTY COMPONENTS
+Except with prior express written authorization from SMDZ Studios, or where
+permitted by mandatory law or the independent permissions in section 5,
+you may not:
 
-All rights not expressly granted are reserved by SMDZ Studios. Third-party
-components remain subject to their own licenses. This license does not restrict
-rights granted independently by those licenses or mandatory applicable law.
+(a) modify, adapt, translate, patch, port, or create derivative works of
+    the Software, including modified builds of the original project;
+(b) reproduce the Software beyond authorized use, redistribute, mirror,
+    re-upload, publish or otherwise make copies available to third parties,
+    whether free of charge or for payment;
+(c) sell, rent, sublicense, bundle, or offer the Software itself as a paid
+    product, service, or component of another product or distribution;
+(d) extract or reuse protected source code, assets or documentation in
+    another project, or compile or distribute unofficial builds;
+(e) reverse engineer, decompile or disassemble the Software, or circumvent
+    technical protections, to the extent such restrictions are lawful;
+(f) remove, conceal or alter copyright notices, credits, license terms or
+    other ownership notices, or falsely claim authorship or authorization;
+(g) use the CFX AutoPull or SMDZ Studios name, logos or branding to present
+    an unofficial product as official, endorsed or affiliated.
 
-4. DISCLAIMER OF WARRANTY AND LIMITATION OF LIABILITY
+These restrictions apply to protected material, not to independent creation,
+unprotected ideas or functionality, or the user's own Git repositories and
+resources. All rights not expressly granted are reserved.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO MERCHANTABILITY, FITNESS FOR A PARTICULAR
-PURPOSE AND NON-INFRINGEMENT. TO THE EXTENT PERMITTED BY LAW, SMDZ STUDIOS
-SHALL NOT BE LIABLE FOR DAMAGES ARISING FROM USE OF THE SOFTWARE.
+4. BRANDING AND OFFICIAL DISTRIBUTION
+
+No trademark or branding license is granted except for truthful identification
+of the Software as necessary for authorized use, subject to applicable law.
+Official releases are distributed through the SMDZ Studios repository:
+
+https://github.com/smdz-studios/cfx-autopull/releases
+
+SMDZ Studios does not endorse modified or third-party builds. Only SMDZ
+Studios or its expressly authorized representatives may grant additional
+permissions concerning its protected materials.
+
+5. THIRD-PARTY RIGHTS AND MANDATORY EXCEPTIONS
+
+Third-party components and assets remain governed by their respective
+licenses. Nothing here restricts rights independently granted under those
+licenses or excuses compliance with their conditions. No ownership of
+third-party software, names or marks is claimed.
+
+Nothing here restricts viewing or forking on GitHub to the extent authorized
+by GitHub's applicable Terms of Service. Such platform permissions do not
+grant a general license to modify, redistribute or commercialize the Software
+outside those permissions.
+
+Nothing here overrides mandatory statutory rights, including applicable
+rights concerning necessary backup copies, observation, study and testing,
+or interoperability. Mandatory consumer rights remain unaffected.
+
+6. SECURITY, SUPPORT AND UPDATES
+
+You are responsible for using the Software only on repositories, machines
+and servers you own or are authorized to administer. You must protect your
+credentials, maintain backups and verify changes before relying on automated
+deployments. The Software is intended for development workflows.
+
+Unless required by law or separately agreed in writing, SMDZ Studios is not
+obliged to provide support, maintenance, updates or continued availability.
+See SECURITY.md for responsible vulnerability reporting.
+
+7. TERMINATION
+
+Subject to applicable law, the license may be terminated for a material
+breach of these terms. Upon valid termination, you must cease unauthorized
+use and remove copies of the Software under your control, except copies
+whose retention is required or permitted by law. Provisions concerning
+ownership, reserved rights and liability survive termination. Available
+legal remedies remain reserved; no automatic penalty is imposed by these
+terms.
+
+8. WARRANTY AND LIABILITY
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE SOFTWARE IS PROVIDED
+"AS IS" AND "AS AVAILABLE", WITHOUT EXPRESS OR IMPLIED WARRANTIES, INCLUDING
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT.
+SMDZ STUDIOS DOES NOT GUARANTEE UNINTERRUPTED OPERATION, COMPATIBILITY OR
+SUCCESSFUL DEPLOYMENT.
+
+TO THE EXTENT PERMITTED BY LAW, SMDZ STUDIOS IS NOT LIABLE FOR INDIRECT,
+INCIDENTAL OR CONSEQUENTIAL LOSS, LOST PROFITS, LOST DATA OR SERVICE
+INTERRUPTION ARISING FROM USE OF THE SOFTWARE. NOTHING IN THESE TERMS
+EXCLUDES OR LIMITS LIABILITY THAT CANNOT LAWFULLY BE EXCLUDED OR LIMITED,
+INCLUDING LIABILITY FOR INTENTIONAL MISCONDUCT OR MANDATORY CONSUMER RIGHTS.
+
+9. GENERAL PROVISIONS
+
+If any provision is unenforceable, the remaining provisions continue to
+apply to the extent permitted by law. Failure to enforce a provision on one
+occasion does not waive the right to enforce it later. These terms do not
+retroactively remove permissions validly granted under earlier licenses.
+
+Requests for additional permissions should be directed to SMDZ Studios
+through the official website: https://smdzstudios.com/
+
+All rights reserved.

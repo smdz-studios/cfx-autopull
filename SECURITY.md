@@ -12,7 +12,7 @@ Secure configuration and vulnerability reporting.
 
 ## Supported versions
 
-Security fixes target the newest supported [published version](https://github.com/smdz-studios/cfx-autopull/releases/latest). Backports to older versions are not guaranteed.
+Security reports are evaluated against the latest official [published version](https://github.com/smdz-studios/cfx-autopull/releases/latest). Use the newest release when possible. Older releases, modified builds and unofficial distributions are not maintained; mandatory legal obligations remain unaffected.
 
 ## Report a vulnerability
 
@@ -35,7 +35,18 @@ Include the affected version, environment, security impact and minimal reproduct
 
 ## Responsible disclosure
 
-Only test systems you own or have explicit permission to test. Avoid disrupting services or accessing third-party data. Give maintainers an opportunity to investigate before publishing technical details. No bounty or fixed response time is promised.
+- Test only systems and repositories you own or have explicit authorization to test. Do not target other users, obtain credentials, disrupt services or access unrelated data.
+- Share only the minimum information necessary to reproduce the issue; remove personal data, tokens, private URLs and RCON passwords.
+- Coordinate disclosure privately and allow a reasonable opportunity to investigate and remediate. If a fix is not available, discuss safe disclosure with the maintainer.
+- Reports do not authorize testing SMDZ Studios infrastructure or grant rights to modify or redistribute proprietary code. Lawful security research and mandatory rights remain unaffected.
+
+No bounty, guaranteed response time or guaranteed fix is promised. Good-faith reports are welcome.
+
+## Distribution integrity
+
+Download only from the official GitHub releases. Verify the SHA-256 checksum against the official published value; do not treat it as a digital signature or proof of authenticity on its own. Do not disable Windows security. Keep Git and Windows updated, use least-privilege accounts and maintain backups of your resources. If credentials are exposed, rotate them before sharing further diagnostics.
+
+For suspected unauthorized redistribution, impersonation or license violations, contact SMDZ Studios through [Support](SUPPORT.md) rather than filing a public vulnerability report. See the [license](LICENSE) for usage rights.
 
 ---
 

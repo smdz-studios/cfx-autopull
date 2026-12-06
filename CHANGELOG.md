@@ -10,6 +10,14 @@ Release history and source commits.
 
 ---
 
+## v1.2.2 — Synchronization controls and licensing
+
+- Move the synchronization interval and Save settings to the monitoring toolbar, with responsive wrapping and existing tooltips.
+- Clarify proprietary usage permissions, reserved rights, official distribution and responsible security reporting.
+- Align setup, support and contribution documentation with the updated controls and license.
+
+**UI commit:** [`cadc835`](https://github.com/smdz-studios/cfx-autopull/commit/cadc83508cacd3908acaa92ada0ef7f198b38d13)
+
 ## v1.2.1 — Startup diagnostics
 
 - Replace unsupported navigation glyphs in the tutorial with font-safe text separators in all languages.

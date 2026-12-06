@@ -87,6 +87,13 @@ Discovery reads recent repository-addition entries from GitHub Desktop's local l
 ## Settings & compatibility
 
 <details>
+<summary><strong>Is CFX AutoPull free, and may I modify or redistribute it?</strong></summary>
+
+Official unmodified releases are free for personal and internal professional use, including commercial resource development. The project is proprietary, not open source. Public access to the source does not grant unrestricted modification, redistribution or code reuse. Share the official release link. See [LICENSE](LICENSE) for the full terms and exceptions.
+
+</details>
+
+<details>
 <summary><strong>How do I replay the tutorial?</strong></summary>
 
 Open Settings → Help & about → Repeat tutorial. The guide is optional and does not change repository or server settings. Finishing or skipping it saves the preference for future launches.

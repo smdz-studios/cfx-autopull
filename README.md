@@ -59,7 +59,7 @@ GitHub Desktop does not need to remain open. No resource restart is triggered by
 1. Download **CFX-AutoPull-Portable.exe** from [Releases](https://github.com/smdz-studios/cfx-autopull/releases/latest).
 2. Open the application and add your local repository. Its existing Git remote (`origin`) supplies the repository URL.
 3. Configure the branch, resource name and optional RCON connection using the [FXServer startup instructions](INSTALL.md#3-enable-rcon-optional).
-4. Test with **Sync now**, then enable **Automatic sync**. Use **Settings → Exit application** or the tray menu to quit.
+4. Set the interval in the synchronization toolbar, test with **Sync now**, then enable **Automatic sync**. Use **Settings → Exit application** or the tray menu to quit.
 
 [Read the complete installation guide →](INSTALL.md)
 
@@ -76,6 +76,10 @@ GitHub Desktop does not need to remain open. No resource restart is triggered by
 | <img src="assets/flags/it.svg" width="24" alt="Italy"> | Italiano | <img src="assets/flags/nl.svg" width="24" alt="Netherlands"> | Nederlands |
 | <img src="assets/flags/pl.svg" width="24" alt="Poland"> | Polski | <img src="assets/flags/tr.svg" width="24" alt="Türkiye"> | Türkçe |
 | <img src="assets/flags/ru.svg" width="24" alt="Russia"> | Русский | | |
+
+## License
+
+CFX AutoPull is proprietary freeware, not open-source software. Official unmodified releases are free for personal and internal professional use, including commercial resource development. Public source visibility does not grant permission to modify, redistribute, rebrand or reuse proprietary materials. Share the official release link instead of republishing copies. GitHub platform permissions, third-party licenses and mandatory legal rights remain unaffected. See [LICENSE](LICENSE).
 
 ## Documentation
 
