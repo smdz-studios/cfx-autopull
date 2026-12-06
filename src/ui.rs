@@ -17,6 +17,27 @@ impl Tooltip for egui::Response {
     }
 }
 
+fn credit_link(ui: &mut egui::Ui, icon: egui::ImageSource<'static>, name: &str, description: &str, url: &str) {
+    egui::Frame::group(ui.style()).inner_margin(egui::Margin::same(9)).show(ui, |ui| {
+        ui.set_min_width(ui.available_width());
+        ui.horizontal(|ui| {
+            let color = ui.visuals().text_color();
+            ui.add(egui::Image::new(icon).fit_to_exact_size(egui::vec2(20.0, 20.0)).tint(color));
+            ui.vertical(|ui| {
+                ui.hyperlink_to(name, url);
+                ui.small(description);
+            });
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                let image = egui::Image::new(egui::include_image!("../assets/icons/external.svg"))
+                    .fit_to_exact_size(egui::vec2(14.0, 14.0)).tint(color);
+                if ui.add(egui::ImageButton::new(image).frame(false)).clicked() {
+                    ui.ctx().open_url(egui::OpenUrl::new_tab(url));
+                }
+            });
+        });
+    });
+}
+
 pub struct App {
     config: Config,
     password: String,
@@ -353,17 +374,16 @@ impl eframe::App for App {
                     ui.add_space(12.0);
                     ui.separator();
                     ui.add_space(6.0);
-                    ui.label(t("Community & support"));
-                    ui.hyperlink_to(t("Join our Discord"), "https://discord.gg/6HPcHR4N8m");
-                    ui.add_space(6.0);
-                    ui.label(t("FiveM & RedM resources"));
-                    ui.hyperlink_to(t("Visit our official store"), "https://smdz-studios.tebex.io/");
-                    ui.add_space(6.0);
-                    ui.hyperlink_to(t("Official website"), "https://smdzstudios.com/");
-                    ui.hyperlink_to(t("GitHub repository"), "https://github.com/smdz-studios/cfx-autopull");
+                    credit_link(ui, egui::include_image!("../assets/icons/discord.svg"), "Discord", t("Community & support"), "https://discord.gg/6HPcHR4N8m");
+                    ui.add_space(5.0);
+                    credit_link(ui, egui::include_image!("../assets/icons/store.svg"), "Tebex", t("FiveM & RedM resources"), "https://smdz-studios.tebex.io/");
+                    ui.add_space(5.0);
+                    credit_link(ui, egui::include_image!("../assets/icons/globe.svg"), t("Official website"), "smdzstudios.com", "https://smdzstudios.com/");
+                    ui.add_space(5.0);
+                    credit_link(ui, egui::include_image!("../assets/icons/github.svg"), "GitHub", t("GitHub repository"), "https://github.com/smdz-studios/cfx-autopull");
                     ui.add_space(10.0);
                     ui.separator();
-                    ui.small(t("Copyright © 2026 SMDZ Studios. All rights reserved."));
+                    ui.small(t("Copyright © 2024–2026 SMDZ Studios. All rights reserved."));
                     ui.small(t("Proprietary freeware. Not affiliated with Cfx.re or Rockstar Games."));
                     ui.add_space(6.0);
                 });
