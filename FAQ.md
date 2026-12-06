@@ -89,7 +89,7 @@ Settings are stored in `%LOCALAPPDATA%\\CFX-AutoPull\\config.json`. Windows DPAP
 <details>
 <summary><strong>Can I monitor several servers or build NUI assets automatically?</strong></summary>
 
-The app supports multiple local repositories and one RCON endpoint. Multiple server endpoints, automatic NUI builds and built-in application updates are not currently supported.
+The app supports multiple local repositories and one RCON endpoint. Multiple server endpoints and automatic NUI builds are not currently supported. The version checker notifies you of newer releases; installation remains manual.
 
 </details>
 

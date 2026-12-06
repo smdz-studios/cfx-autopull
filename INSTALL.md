@@ -126,7 +126,7 @@ Automatic sync must be enabled separately. Closing the application stops monitor
 
 ## 7. Update or uninstall
 
-**Update:** close the application, verify the new executable and replace the old one. Your settings are retained.
+**Update:** check for a new version in Settings → Credits or use the update notification in the header. Automatic checks can be disabled in Settings → Appearance. When an update is available, open the official release page, close the application, verify the new executable and replace the old one. Your settings are retained. The app does not download or install updates automatically.
 
 **Uninstall:** disable Start with Windows, close the application and delete the executable. To remove saved settings as well, back up and delete:
 

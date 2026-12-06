@@ -10,6 +10,16 @@ Release history and source commits.
 
 ---
 
+## v0.2.6 — Development release
+
+- Redesign Credits with locally embedded Discord, Tebex, website and GitHub SVG icons and updated studio attribution (2024–2026).
+- Check official GitHub releases asynchronously on launch and every six hours while the application is visible.
+- Add a manual update check in Credits and a persistent automatic-check preference in Settings.
+- Notify users of newer downloadable versions without installing or replacing the executable.
+- Add version comparison and release validation tests.
+
+**Commits:** [`7b18da9`](https://github.com/smdz-studios/cfx-autopull/commit/7b18da928f35ad96321625910536788f756f3e70) · [`841066b`](https://github.com/smdz-studios/cfx-autopull/commit/841066bb760bfdf0125bc9bba0a824d1f817b7e3)
+
 ## v0.2.5 — Development release
 
 - Remove redundant information glyphs that may render as squares.
