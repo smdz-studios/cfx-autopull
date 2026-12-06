@@ -25,7 +25,7 @@ Include the affected version, environment, security impact and minimal reproduct
 | Area | Recommendation |
 | :--- | :--- |
 | RCON | Use a unique password and restrict UDP access to localhost or a trusted private network/VPN. |
-| Credentials | Never commit passwords or tokens. Saved RCON passwords use Windows DPAPI under the current user account. |
+| Credentials | Never commit passwords or tokens, including FXServer startup arguments containing secrets. Saved RCON passwords use Windows DPAPI under the current user account. |
 | Git | Monitor trusted repositories and branches; use secure authentication. |
 | Deployment | Use development servers and avoid concurrent Git operations. |
 | Downloads | Verify the SHA-256 checksum against the official release. |

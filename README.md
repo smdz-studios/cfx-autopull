@@ -51,8 +51,8 @@ GitHub Desktop does not need to remain open. No resource restart is triggered by
 **Requirements:** Windows x64, Git or GitHub Desktop, and an existing local clone of your resource. For automatic deployment, FXServer must read the same resource files and have RCON enabled.
 
 1. Download **CFX-AutoPull-Portable.exe** from [Releases](https://github.com/smdz-studios/cfx-autopull/releases/latest).
-2. Open the application and add your local repository.
-3. Configure the branch, resource name and optional RCON connection.
+2. Open the application and add your local repository. Its existing Git remote (`origin`) supplies the repository URL.
+3. Configure the branch, resource name and optional RCON connection using the [FXServer startup instructions](INSTALL.md#3-enable-rcon-optional).
 4. Test with **Sync now**, then enable **Automatic sync**.
 
 [Read the complete installation guide →](INSTALL.md)

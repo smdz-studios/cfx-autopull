@@ -37,24 +37,36 @@ Example resource root:
 D:\FXServer\server-data\resources\[local]\example_resource
 ```
 
-Select the Git repository root, not its parent. Auto deploy requires `fxmanifest.lua` or `__resource.lua` in that directory. Do not clone over existing files or operate on a monitored repository concurrently.
+Select the Git repository root, not its parent. CFX AutoPull uses the existing remote named `origin` from the local Git configuration; no repository URL needs to be entered. To verify it, open a terminal in the repository and run `git remote get-url origin`. Auto deploy requires `fxmanifest.lua` or `__resource.lua` in that directory. Do not clone over existing files or operate on a monitored repository concurrently.
 
 ## 3. Enable RCON (optional)
 
 Skip this step if you only want Git synchronization.
 
-1. Stop your development server and open its active `server.cfg`.
-2. Add or update the RCON password:
+### With txAdmin (recommended)
 
-   ```cfg
-   rcon_password "REPLACE_WITH_YOUR_OWN_STRONG_PASSWORD"
+1. Open txAdmin and go to **Settings → FXServer**.
+2. Find **Additional Arguments** and append the following argument, keeping any existing arguments:
+
+   ```text
+   +set rcon_password "REPLACE_WITH_YOUR_OWN_STRONG_PASSWORD"
    ```
 
-3. Use your own random password. Use a password without spaces or control characters.
-4. Save the configuration and start FXServer.
+3. Replace the placeholder with your own strong, unique password without spaces or control characters.
+4. Save the settings, then stop and start FXServer completely.
+5. Enter the same password in CFX AutoPull without surrounding quotation marks and click **Test RCON**.
+
+> [!IMPORTANT]
+> On FXServer builds where `rcon_password` is read-only, setting it only in `server.cfg` may not enable RCON. The startup argument above is the recommended method and has been verified with a txAdmin-managed development server. Do not try to change the variable through the live server console.
+
+### Without txAdmin
+
+Add the same `+set rcon_password "REPLACE_WITH_YOUR_OWN_STRONG_PASSWORD"` argument to your existing FXServer launch command or startup script, preserving the other arguments. Restart FXServer completely.
+
+If you also define the password in `server.cfg`, remove the duplicate setting to avoid ambiguity.
 
 > [!WARNING]
-> RCON sends credentials unencrypted over UDP. Restrict access to localhost or a trusted private network/VPN. Never commit your real password. See [Security](SECURITY.md).
+> RCON sends credentials unencrypted over UDP. Restrict access to localhost or a trusted private network/VPN. Never commit your real password or share startup arguments containing it. See [Security](SECURITY.md).
 
 ## 4. Configure the application
 
@@ -63,7 +75,7 @@ Under **Development server**:
 | Field | Example | Description |
 | :--- | :--- | :--- |
 | RCON endpoint | `127.0.0.1:30120` | Server IP or localhost and actual UDP port. |
-| Password | Your RCON password | Same password as in server.cfg. |
+| Password | Your RCON password | Same password as the FXServer startup argument. |
 | Interval (seconds) | `15` | Delay between completed checks (5–3600 seconds). |
 
 Use `127.0.0.1` when FXServer runs on the same machine. If RCON is configured, click **Test RCON** and wait for the connection indicator to turn green. Enter the password without surrounding quotation marks.

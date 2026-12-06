@@ -15,6 +15,13 @@ Common questions and troubleshooting.
 ## Git & deployment
 
 <details>
+<summary><strong>Why do I not need to enter the GitHub repository URL?</strong></summary>
+
+CFX AutoPull uses the existing remote named `origin` in your local Git repository. GitHub Desktop configures it when you clone the repository. You can inspect it in GitHub Desktop under Repository → Repository settings → Remote, or run `git remote get-url origin` in the local repository. The folder must already be a Git clone; the application does not clone repositories or ask for a separate GitHub token. The Git executable must already have working credentials for private repositories.
+
+</details>
+
+<details>
 <summary><strong>Can I use private repositories?</strong></summary>
 
 Yes. The Git executable must be able to authenticate non-interactively to the configured origin. GitHub Desktop sign-in alone may not supply credentials to other processes; configure Git Credential Manager or your existing SSH credentials.
@@ -59,7 +66,14 @@ Check Monitor, Auto deploy, branch, resource name and the activity log. If anoth
 | Yellow | Check pending or in progress. |
 | Gray | Missing address or password. |
 
-Use **Test RCON** for an immediate check. The password must match server.cfg without the surrounding quotation marks. Checks use a read-only server variable query approximately every 30 seconds while the app is visible. They do not restart resources, but may appear in FXServer logs.
+Use **Test RCON** for an immediate check. The password must match the FXServer startup configuration without the surrounding quotation marks. Checks use a read-only server variable query approximately every 30 seconds while the app is visible. They do not restart resources, but may appear in FXServer logs.
+
+</details>
+
+<details>
+<summary><strong>Why does RCON say it is disabled even though rcon_password is in server.cfg?</strong></summary>
+
+Some FXServer builds treat `rcon_password` as read-only. In txAdmin, open **Settings → FXServer → Additional Arguments**, add `+set rcon_password "YOUR_STRONG_PASSWORD"`, save and fully restart FXServer. Then test RCON again in CFX AutoPull. See the [RCON setup guide](INSTALL.md#3-enable-rcon-optional). Setting the password in the live console will not work on these builds.
 
 </details>
 
@@ -106,6 +120,7 @@ CFX AutoPull is intended for development. Resource restarts can disrupt players,
 | Git merge failed | Inspect divergent history and resolve manually. |
 | No resource manifest found | Check the resource root and manifest. |
 | Invalid resource name | Use the exact resource name with letters, digits, underscores or hyphens. |
+| RCON disabled on server | Configure the password in the FXServer startup arguments and fully restart. See [RCON setup](INSTALL.md#3-enable-rcon-optional). |
 | No RCON response | Check IP, UDP port, password, firewall and server status. |
 | Git updated, RCON unconfirmed | Check FXServer before restarting manually; a timed-out command may have executed. |
 
