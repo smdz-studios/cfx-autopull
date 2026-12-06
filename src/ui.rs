@@ -53,6 +53,7 @@ pub struct App {
     opening: Option<Instant>,
     logs: VecDeque<String>,
     health: crate::health::Health,
+    updates: crate::updates::Checker,
 }
 
 impl App {
@@ -82,7 +83,7 @@ impl App {
             saved_config: config.clone(), saved_password: password.clone(),
             config, password, save_at: None, save_blocked: error.is_some(),
             credential_unavailable: credential_error.is_some(), credits_open: false, settings_open: false,
-            runtime, minimize_on_launch, opening: None, logs: VecDeque::new(), health: crate::health::Health::new(),
+            runtime, minimize_on_launch, opening: None, logs: VecDeque::new(), health: crate::health::Health::new(), updates: crate::updates::Checker::new(),
         };
         if let Some(e) = error {
             app.log(format!("[ERROR] Configuration: {e}. Automatic saving is disabled to protect the existing file. Use Save settings to replace it explicitly."));
@@ -163,6 +164,7 @@ impl eframe::App for App {
         let t = |key: &'static str| language.text(key);
         let busy = self.runtime.busy();
         self.health.update(ctx, &self.config.endpoint, &self.password, busy);
+        self.updates.update(ctx, self.config.check_updates);
         let mut action = None;
         egui::TopBottomPanel::top("header").show(ctx, |ui| {
             ui.add_space(10.0);
@@ -176,6 +178,9 @@ impl eframe::App for App {
                     if ui.add(egui::ImageButton::new(icon)) .help(show_tooltips, t("tip.settings")).clicked() {
                         self.settings_open = !self.settings_open;
                         self.credits_open = false;
+                    }
+                    if let crate::updates::Status::Available(version) = &self.updates.status {
+                        ui.hyperlink_to(format!("{} v{}", t("Update available"), version), crate::updates::RELEASE_PAGE);
                     }
                 });
             });
@@ -318,6 +323,7 @@ impl eframe::App for App {
                     if ui.checkbox(&mut self.config.show_tooltips, t("Show tooltips")).help(show_tooltips, t("tip.tooltips")).changed() {
                         ctx.request_repaint();
                     }
+                    ui.checkbox(&mut self.config.check_updates, t("Check for updates automatically")).help(show_tooltips, t("tip.updates"));
                     if ui.checkbox(&mut self.config.dark, t("Dark mode")).help(show_tooltips, t("tip.theme")).changed() {
                         ctx.set_visuals(if self.config.dark { egui::Visuals::dark() } else { egui::Visuals::light() });
                     }
@@ -374,6 +380,23 @@ impl eframe::App for App {
                     ui.add_space(12.0);
                     ui.separator();
                     ui.add_space(6.0);
+                    ui.horizontal_wrapped(|ui| {
+                        if ui.add_enabled(!matches!(&self.updates.status, crate::updates::Status::Checking), egui::Button::new(t("Check for updates"))).help(show_tooltips, t("tip.update_now")).clicked() {
+                            self.updates.check(ctx);
+                        }
+                        match &self.updates.status {
+                            crate::updates::Status::Idle => {},
+                            crate::updates::Status::Checking => { ui.label(t("Checking for updates")); },
+                            crate::updates::Status::Current => { ui.label(t("No update available")); },
+                            crate::updates::Status::Available(version) => {
+                                ui.hyperlink_to(format!("{} v{}", t("Update available"), version), crate::updates::RELEASE_PAGE);
+                            },
+                            crate::updates::Status::Failed => { ui.colored_label(ui.visuals().warn_fg_color, t("Could not check for updates")); },
+                        }
+                    });
+                    ui.add_space(8.0);
+                    ui.separator();
+                    ui.add_space(8.0);
                     credit_link(ui, egui::include_image!("../assets/icons/discord.svg"), "Discord", t("Community & support"), "https://discord.gg/6HPcHR4N8m");
                     ui.add_space(5.0);
                     credit_link(ui, egui::include_image!("../assets/icons/store.svg"), "Tebex", t("FiveM & RedM resources"), "https://smdz-studios.tebex.io/");

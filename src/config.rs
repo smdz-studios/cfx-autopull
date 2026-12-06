@@ -26,6 +26,7 @@ pub struct Config {
     pub interval: u64,
     pub dark: bool,
     pub show_tooltips: bool,
+    pub check_updates: bool,
     pub language: Language,
     pub automatic: bool,
     pub start_with_windows: bool,
@@ -35,7 +36,7 @@ pub struct Config {
 
 impl Default for Config {
     fn default() -> Self {
-        Self { repositories: Vec::new(), endpoint: "127.0.0.1:30120".into(), interval: 15, dark: false, show_tooltips: true, language: Language::default(), automatic: false, start_with_windows: false, start_minimized: false, credential: None }
+        Self { repositories: Vec::new(), endpoint: "127.0.0.1:30120".into(), interval: 15, dark: false, show_tooltips: true, check_updates: true, language: Language::default(), automatic: false, start_with_windows: false, start_minimized: false, credential: None }
     }
 }
 
@@ -87,6 +88,7 @@ mod tests {
         assert_eq!(config.interval, 30);
         assert!(config.dark);
         assert!(config.show_tooltips);
+        assert!(config.check_updates);
         assert!(config.language == Language::En);
         assert!(!config.automatic);
         assert!(!config.start_with_windows);
@@ -104,12 +106,14 @@ mod tests {
         config.language = Language::Es;
         config.interval = 42;
         config.show_tooltips = false;
+        config.check_updates = false;
         config.start_with_windows = true;
         config.start_minimized = true;
         save_to(&path, &config).unwrap();
         let loaded: Config = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
         assert!(loaded == config);
         assert!(!loaded.show_tooltips);
+        assert!(!loaded.check_updates);
         assert!(!path.with_extension("tmp").exists());
     }
 

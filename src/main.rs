@@ -12,6 +12,7 @@ mod git;
 mod rcon;
 mod deploy;
 mod ui;
+mod updates;
 
 fn main() -> eframe::Result<()> {
     #[cfg(windows)]
