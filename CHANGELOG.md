@@ -10,6 +10,17 @@ Release history and source commits.
 
 ---
 
+## v1.1.0 — Desktop experience
+
+- Add a native Windows notification-area icon and menu, executable icon and persistent window geometry.
+- Organize repositories into compact cards with commit metadata, status and expandable settings.
+- Discover recent GitHub Desktop repositories and local clones; open repositories directly in GitHub Desktop.
+- Add timestamped activity, filters, search, clipboard copy, TXT export and quiet automatic checks.
+- Pause Git checks when Windows reports no connection, reuse unchanged commit metadata and skip hidden-window rendering.
+- Use the United States flag for English.
+
+**Commits:** [`1d611ee`](https://github.com/smdz-studios/cfx-autopull/commit/1d611ee24ea74e325920e2c590c8e0e5cb78572b) · [`7440ede`](https://github.com/smdz-studios/cfx-autopull/commit/7440ede1a98afd2a3df12e10c6802ede3d1f247a) · [`35fd278`](https://github.com/smdz-studios/cfx-autopull/commit/35fd278d286e8c1ab7357449aee51c655358d4fa) · [`bd94f11`](https://github.com/smdz-studios/cfx-autopull/commit/bd94f11d2c3d99008e000a9a48780cc1d5df6135)
+
 ## v1.0.1 — RCON console cleanup
 
 - Remove periodic RCON queries to prevent repeated FXServer console messages.

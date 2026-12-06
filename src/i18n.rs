@@ -65,6 +65,7 @@ impl Language {
 
     pub fn text(self, key: &'static str) -> &'static str {
         let translations = match key {
+            "Open in GitHub Desktop" => ["Open in GitHub Desktop", "Abrir en GitHub Desktop", "In GitHub Desktop öffnen", "Ouvrir dans GitHub Desktop", "Abrir no GitHub Desktop", "Abrir no GitHub Desktop", "Apri in GitHub Desktop", "Openen in GitHub Desktop", "Otwórz w GitHub Desktop", "GitHub Desktop’ta aç", "Открыть в GitHub Desktop"],
             "Open application" => ["Open application", "Abrir programa", "Anwendung öffnen", "Ouvrir l’application", "Abrir aplicação", "Abrir aplicativo", "Apri applicazione", "Programma openen", "Otwórz aplikację", "Uygulamayı aç", "Открыть приложение"],
             "Toggle monitoring" => ["Toggle monitoring", "Activar o pausar monitorización", "Überwachung umschalten", "Activer ou suspendre la surveillance", "Alternar monitorização", "Alternar monitoramento", "Attiva o sospendi monitoraggio", "Monitoring wisselen", "Przełącz monitorowanie", "İzlemeyi aç/kapat", "Переключить мониторинг"],
             "Copy logs" => ["Copy logs", "Copiar registros", "Protokoll kopieren", "Copier les journaux", "Copiar registos", "Copiar registros", "Copia registri", "Logboek kopiëren", "Kopiuj dziennik", "Günlükleri kopyala", "Копировать журнал"],

@@ -9,6 +9,8 @@ on:
       - "assets/icons/**"
       - "assets/flags/**"
       - "Cargo.toml"
+      - "build.rs"
+      - "scripts/measure-idle.ps1"
       - "Cargo.lock"
       - "rust-toolchain.toml"
       - "LICENSE"
@@ -51,6 +53,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Compile optimized executable
         run: cargo build --release --locked
+      - name: Measure idle process (diagnostic)
+        continue-on-error: true
+        shell: pwsh
+        run: ./scripts/measure-idle.ps1
       - name: Package portable build
         shell: pwsh
         run: |

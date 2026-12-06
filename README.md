@@ -43,7 +43,10 @@ GitHub Desktop does not need to remain open. No resource restart is triggered by
 | Version checker | Check official releases and notify when a newer portable build is available. |
 | Connection status | See the last authenticated RCON test without periodic console spam. |
 | Windows startup | Launch at sign-in and optionally start minimized. |
-| Background monitoring | Closing the window minimizes the app to the taskbar without stopping automatic synchronization. |
+| Background monitoring | Hide to the Windows notification area and manage synchronization from the tray menu. |
+| Repository discovery | Find recent GitHub Desktop repositories and scan local folders. |
+| Activity console | Search, filter, copy and export timestamped activity; hide idle logs. |
+| Offline scheduling | Pause Git checks when Windows reports no network connection. |
 | Persistent settings | Remember repositories, server settings and preferences; protect saved passwords with Windows DPAPI. |
 | Native Rust interface | Light and dark themes, colored activity logs and 11 interface languages. |
 
@@ -54,7 +57,7 @@ GitHub Desktop does not need to remain open. No resource restart is triggered by
 1. Download **CFX-AutoPull-Portable.exe** from [Releases](https://github.com/smdz-studios/cfx-autopull/releases/latest).
 2. Open the application and add your local repository. Its existing Git remote (`origin`) supplies the repository URL.
 3. Configure the branch, resource name and optional RCON connection using the [FXServer startup instructions](INSTALL.md#3-enable-rcon-optional).
-4. Test with **Sync now**, then enable **Automatic sync**. Use **Settings → Exit application** to stop monitoring and quit.
+4. Test with **Sync now**, then enable **Automatic sync**. Use **Settings → Exit application** or the tray menu to quit.
 
 [Read the complete installation guide →](INSTALL.md)
 

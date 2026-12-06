@@ -201,7 +201,7 @@ impl eframe::App for App {
                     self.save_settings(false);
                 },
                 crate::tray::Action::Exit => {
-                    self.save_settings(false);
+                    if self.save_at.is_some() { self.save_settings(false); }
                     if self.save_at.is_none() { self.runtime.begin_shutdown(); self.exiting = true; }
                 },
             }
@@ -223,13 +223,14 @@ impl eframe::App for App {
             self.settings_open = false;
             self.credits_open = false;
             self.remember_window(ctx);
-            self.save_settings(false);
+            if self.config != self.saved_config || self.password != self.saved_password { self.save_settings(false); }
             self.hide_window(ctx);
             return;
         }
         if self.minimize_on_launch {
             self.minimize_on_launch = false;
             self.hide_window(ctx);
+            return;
         } else if self.opening.is_none() {
             self.opening = Some(Instant::now());
         }

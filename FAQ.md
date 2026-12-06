@@ -77,6 +77,13 @@ Some FXServer builds treat `rcon_password` as read-only. In txAdmin, open **Sett
 
 </details>
 
+<details>
+<summary><strong>Why are some GitHub Desktop repositories not found?</strong></summary>
+
+Discovery reads recent repository-addition entries from GitHub Desktop's local logs and scans common Git folders. GitHub Desktop does not expose a supported complete repository-list API. Select a custom parent folder with Browse for repositories elsewhere. Discovery is local, bounded and never changes GitHub Desktop's database or enables automatic deployment.
+
+</details>
+
 ## Settings & compatibility
 
 <details>
@@ -96,7 +103,7 @@ The app supports multiple local repositories and one RCON endpoint. Multiple ser
 <details>
 <summary><strong>Does monitoring continue when I close the app?</strong></summary>
 
-Yes, if Automatic sync is enabled. The Windows close button (X) minimizes the application to the taskbar. To stop monitoring and quit completely, select Settings → Exit application. Any active synchronization finishes before exit. See [Enable automation](INSTALL.md#6-enable-automation).
+Yes, if Automatic sync is enabled. The Windows close button (X) hides the application in the Windows notification area (or minimizes to the taskbar if the tray is unavailable). To stop monitoring and quit completely, select Settings → Exit application or use the tray menu. Any active synchronization finishes before exit. See [Enable automation](INSTALL.md#6-enable-automation).
 
 </details>
 

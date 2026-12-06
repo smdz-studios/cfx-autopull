@@ -80,7 +80,7 @@ Under **Development server**:
 
 Use `127.0.0.1` when FXServer runs on the same machine. If RCON is configured, click **Test RCON** and wait for the connection indicator to turn green. Enter the password without surrounding quotation marks. The indicator reflects the last RCON test; there is no periodic RCON polling.
 
-Click **+ Add repository**:
+Click **Discover repositories** to find recent GitHub Desktop repositories and local Git folders, or **+ Add repository** to configure one manually. Newly discovered repositories are added with monitoring and deployment disabled until you enable them. Expand **Repository settings** to edit these fields:
 
 | Field | Example | Description |
 | :--- | :--- | :--- |
@@ -100,7 +100,7 @@ Hover over controls for an explanation in your selected language. Settings are s
 2. Start FXServer and confirm the RCON indicator is green if using Auto deploy.
 3. Push a test commit that changes a tracked resource file from a different working copy.
 4. Click **Sync now** for all monitored repositories or **Sync resource** for one repository.
-5. Check the activity log and FXServer console.
+5. Check the repository card, activity log and FXServer console. Activity can be filtered, searched, copied or exported as TXT. Hide idle logs suppresses routine automatic checks without changes.
 
 When tracked files change and Auto deploy is enabled, the application sends:
 
@@ -113,16 +113,16 @@ An unchanged repository or empty commit does not trigger a restart. Confirm succ
 
 ## 6. Enable automation
 
-Enable **Automatic sync** and leave the program running. Clicking the Windows close button (X) minimizes CFX AutoPull to the taskbar and keeps monitoring active.
+Enable **Automatic sync** and leave the program running. Clicking the Windows close button (X) hides CFX AutoPull in the notification area next to the clock and keeps monitoring active. Left-click the icon to reopen the window; right-click for synchronization, monitoring and exit controls. If the tray cannot be created, the app minimizes to the taskbar instead.
 
 To launch at Windows sign-in, open **Settings**:
 
 | Setting | Effect |
 | :--- | :--- |
 | Start with Windows | Launch for the current Windows user. |
-| Start minimized | Launch in the taskbar; available only with Windows startup enabled. |
+| Start minimized | Launch in the notification area; available only with Windows startup enabled. |
 
-Automatic sync must be enabled separately. To stop monitoring without exiting, disable Automatic sync. To quit completely, open **Settings → Exit application**. Any active synchronization is allowed to finish before the program exits.
+Automatic sync must be enabled separately. To stop monitoring without exiting, disable Automatic sync. To quit completely, open **Settings → Exit application**. Any active synchronization is allowed to finish before the program exits. Window size, position and maximized state are remembered. Windows network status is used to pause scheduled Git checks when offline; it does not guarantee GitHub is reachable.
 
 ## 7. Update or uninstall
 
