@@ -17,6 +17,7 @@ struct State {
 
 pub struct Runtime {
     shared: Arc<(Mutex<State>, Condvar)>,
+    worker: Option<std::thread::JoinHandle<()>>,
 }
 
 fn push(logs: &mut VecDeque<crate::log_view::Entry>, message: String) {
@@ -31,7 +32,7 @@ impl Runtime {
             next: Instant::now() + Duration::from_secs(2), logs: VecDeque::new(), reports: HashMap::new(), stats: deploy::Statistics::default(),
         }), Condvar::new()));
         let worker = Arc::clone(&shared);
-        std::thread::spawn(move || {
+        let handle = std::thread::spawn(move || {
             let (lock, wake) = &*worker;
             loop {
                 let (config, password, mode, manual, cached) = {
@@ -84,7 +85,7 @@ impl Runtime {
                 ctx.request_repaint();
             }
         });
-        Self { shared }
+        Self { shared, worker: Some(handle) }
     }
 
     pub fn configure(&self, config: &Config, password: &str) {
@@ -138,6 +139,7 @@ impl Runtime {
 impl Drop for Runtime {
     fn drop(&mut self) {
         self.begin_shutdown();
+        if let Some(worker) = self.worker.take() { let _ = worker.join(); }
     }
 }
 

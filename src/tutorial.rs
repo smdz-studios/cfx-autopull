@@ -2,11 +2,11 @@ use crate::i18n::Language;
 use eframe::egui;
 use std::time::{Duration, Instant};
 
-pub const STEPS: usize = 7;
+pub const STEPS: usize = 8;
 pub const ID: &str = "first_run_tutorial";
 
-const TITLES: [&str; STEPS] = ["Welcome to CFX AutoPull", "Development server", "Repositories", "Auto deploy", "Automatic sync", "Activity", "Settings"];
-const TEXTS: [&str; STEPS] = ["tour.welcome", "tour.server", "tour.repositories", "tour.deploy", "tour.sync", "tour.activity", "tour.settings"];
+const TITLES: [&str; STEPS] = ["Welcome to CFX AutoPull", "Development server", "Repositories", "Auto deploy", "Automatic sync", "Activity", "Session statistics", "Settings"];
+const TEXTS: [&str; STEPS] = ["tour.welcome", "tour.server", "tour.repositories", "tour.deploy", "tour.sync", "tour.activity", "tour.stats", "tour.settings"];
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Navigation { Previous, Next, Skip }
@@ -16,11 +16,13 @@ pub struct Tutorial {
     started: Instant,
     previous_target: Option<egui::Rect>,
     current_target: Option<egui::Rect>,
+    bar_from: f32,
+    bar_current: f32,
 }
 
 impl Tutorial {
     pub fn new() -> Self {
-        Self { step: 0, started: Instant::now(), previous_target: None, current_target: None }
+        Self { step: 0, started: Instant::now(), previous_target: None, current_target: None, bar_from: 0.0, bar_current: 0.0 }
     }
 
     fn navigate(&mut self, action: Navigation) -> bool {
@@ -34,6 +36,7 @@ impl Tutorial {
             self.step = next;
             self.started = Instant::now();
             self.previous_target = self.current_target;
+            self.bar_from = self.bar_current;
         }
         false
     }
@@ -48,6 +51,8 @@ impl Tutorial {
             (_, to) => to,
         };
         self.current_target = highlight;
+        let destination = (self.step + 1) as f32 / STEPS as f32;
+        self.bar_current = self.bar_from + (destination - self.bar_from) * eased;
         if progress < 1.0 { ctx.request_repaint_after(Duration::from_millis(16)); }
         let id = egui::Id::new(ID);
         let anchor = match target {
@@ -90,7 +95,7 @@ impl Tutorial {
                         ui.small(format!("{} / {}", self.step + 1, STEPS));
                     });
                 });
-                ui.add(egui::ProgressBar::new((self.step + 1) as f32 / STEPS as f32).desired_height(4.0));
+                ui.add(egui::ProgressBar::new(self.bar_current).desired_height(4.0));
                 ui.add_space(8.0);
                 ui.scope(|ui| {
                     ui.multiply_opacity(0.35 + 0.65 * eased);

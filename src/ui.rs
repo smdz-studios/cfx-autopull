@@ -53,6 +53,10 @@ pub struct App {
     runtime: crate::runtime::Runtime,
     minimize_on_launch: bool,
     exiting: bool,
+    exit_prompt: bool,
+    exit_skip: bool,
+    settings_animation: Instant,
+    config_location: String,
     opening: Option<Instant>,
     logs: VecDeque<crate::log_view::Entry>,
     log_filter: &'static str,
@@ -96,7 +100,7 @@ impl App {
             saved_config: config.clone(), saved_password: password.clone(),
             config, password, save_at: None, save_blocked: error.is_some(),
             credential_unavailable: credential_error.is_some(), credits_open: false, settings_open: false, settings_page: 0, tutorial,
-            runtime, minimize_on_launch, exiting: false, opening: None, logs: VecDeque::new(), log_filter: "All", log_search: String::new(), discovery: None, discovered: Vec::new(), discovery_open: false, health: crate::health::Health::new(), health_log: crate::log_view::HealthLog::default(), updates: crate::updates::Checker::new(), tray, hidden: false,
+            runtime, minimize_on_launch, exiting: false, exit_prompt: false, exit_skip: false, settings_animation: Instant::now(), config_location: config::path().map(|p| p.display().to_string()).unwrap_or_default(), opening: None, logs: VecDeque::new(), log_filter: "All", log_search: String::new(), discovery: None, discovered: Vec::new(), discovery_open: false, health: crate::health::Health::new(), health_log: crate::log_view::HealthLog::default(), updates: crate::updates::Checker::new(), tray, hidden: false,
         };
         let language = app.config.language;
         let t = |key| language.text(key);
@@ -169,6 +173,43 @@ impl App {
         }
     }
 
+    fn request_exit(&mut self, ctx: &egui::Context) {
+        if self.config.confirm_exit {
+            self.exit_prompt = true;
+            self.exit_skip = false;
+        } else {
+            self.finish_exit(ctx);
+        }
+        ctx.request_repaint();
+    }
+
+    fn finish_exit(&mut self, ctx: &egui::Context) {
+        if self.config != self.saved_config || self.password != self.saved_password || self.save_at.is_some() {
+            self.save_settings(false);
+        }
+        if self.save_at.is_none() {
+            self.runtime.begin_shutdown();
+            self.exiting = true;
+            self.exit_prompt = false;
+            ctx.request_repaint();
+        }
+    }
+
+    fn change_config_folder(&mut self) {
+        if self.save_blocked { return; }
+        if let Some(folder) = crate::desktop::pick_folder() {
+            self.save_settings(false);
+            if self.save_at.is_some() { return; }
+            match config::relocate(&folder, &self.saved_config) {
+                Ok(()) => {
+                    self.config_location = config::path().map(|p| p.display().to_string()).unwrap_or_default();
+                    self.log(format!("[OK] {}", self.config.language.text("Configuration folder changed")));
+                }
+                Err(e) => self.log(format!("[ERROR] {}: {e}", self.config.language.text("Could not change configuration folder"))),
+            }
+        }
+    }
+
     fn hide_window(&mut self, ctx: &egui::Context) {
         if self.tray.is_some() {
             self.hidden = true;
@@ -223,8 +264,7 @@ impl eframe::App for App {
                     self.save_settings(false);
                 },
                 crate::tray::Action::Exit => {
-                    if self.save_at.is_some() { self.save_settings(false); }
-                    if self.save_at.is_none() { self.runtime.begin_shutdown(); self.exiting = true; }
+                    self.request_exit(ctx);
                 },
             }
         }
@@ -244,6 +284,7 @@ impl eframe::App for App {
             if self.save_at.is_some() { self.save_settings(false); }
             self.settings_open = false;
             self.credits_open = false;
+            self.exit_prompt = false;
             self.remember_window(ctx);
             if self.config != self.saved_config || self.password != self.saved_password { self.save_settings(false); }
             self.hide_window(ctx);
@@ -296,7 +337,7 @@ impl eframe::App for App {
                         .fit_to_exact_size(egui::vec2(20.0, 20.0))
                         .tint(ui.visuals().text_color());
                     let settings = ui.add(egui::ImageButton::new(icon)).help(show_tooltips, t("tip.settings"));
-                    targets[6] = Some(settings.rect);
+                    targets[7] = Some(settings.rect);
                     if settings.clicked() {
                         self.settings_open = !self.settings_open;
                         self.credits_open = false;
@@ -362,7 +403,7 @@ impl eframe::App for App {
             targets[4] = Some(sync_row.response.rect);
             ui.add_space(4.0);
             let stats = self.runtime.statistics();
-            egui::Frame::group(ui.style()).inner_margin(egui::Margin::same(7)).show(ui, |ui| {
+            let stats_panel = egui::Frame::group(ui.style()).inner_margin(egui::Margin::same(7)).show(ui, |ui| {
                 ui.horizontal_wrapped(|ui| {
                     ui.strong(t("Session statistics"));
                     for (key, value, help, color) in [
@@ -377,6 +418,7 @@ impl eframe::App for App {
                     }
                 });
             });
+            targets[6] = Some(stats_panel.response.rect);
             ui.separator();
             ui.add_enabled_ui(!busy, |ui| {
                 let server_group = ui.scope(|ui| {
@@ -518,6 +560,9 @@ impl eframe::App for App {
             let mut show_credits = false;
             let mut repeat_tutorial = false;
             let mut exit = false;
+            let mut minimize = false;
+            let mut choose_folder = false;
+            let previous_page = self.settings_page;
             let pages = ["General", "Appearance", "Windows startup", "Activity", "Updates", "Help & about"];
             egui::Window::new(t("Settings"))
                 .id(egui::Id::new("settings_window"))
@@ -530,13 +575,15 @@ impl eframe::App for App {
                     ui.set_width((ctx.screen_rect().width() - 70.0).clamp(380.0, 620.0));
                     ui.horizontal_wrapped(|ui| {
                         for (index, key) in pages.iter().enumerate() {
-                            ui.selectable_value(&mut self.settings_page, index, t(key));
+                            if ui.selectable_value(&mut self.settings_page, index, t(key)).changed() { self.settings_animation = Instant::now(); }
                         }
                     });
                     ui.separator();
                     egui::ScrollArea::vertical().id_salt("settings_content").max_height((ctx.screen_rect().height() - 145.0).max(220.0)).show(ui, |ui| {
                         ui.set_min_width(ui.available_width());
                         ui.add_space(8.0);
+                        let elapsed = self.settings_animation.elapsed().as_secs_f32();
+                        if elapsed < 0.18 { ui.multiply_opacity(0.65 + 0.35 * (elapsed / 0.18)); ctx.request_repaint_after(Duration::from_millis(16)); }
                         ui.heading(t(pages[self.settings_page.min(pages.len() - 1)]));
                         ui.add_space(8.0);
                         match self.settings_page {
@@ -558,6 +605,14 @@ impl eframe::App for App {
                                 ui.separator();
                                 ui.checkbox(&mut self.config.show_tooltips, t("Show tooltips")).help(show_tooltips, t("tip.tooltips"));
                                 ui.small(t("tip.tooltips"));
+                                ui.add_space(12.0);
+                                ui.separator();
+                                ui.strong(t("Configuration folder"));
+                                ui.label(&self.config_location);
+                                ui.small(t("config.folder_help"));
+                                if ui.add_enabled(!self.save_blocked, egui::Button::new(t("Change folder"))).help(show_tooltips, t("config.folder_help")).clicked() { choose_folder = true; }
+                                ui.add_space(10.0);
+                                ui.checkbox(&mut self.config.confirm_exit, t("Confirm before exiting"));
                             },
                             1 => {
                                 if ui.checkbox(&mut self.config.dark, t("Dark mode")).help(show_tooltips, t("tip.theme")).changed() {
@@ -623,6 +678,7 @@ impl eframe::App for App {
                     });
                     ui.separator();
                     ui.horizontal_wrapped(|ui| {
+                        if ui.button(t("Minimize to tray")).help(show_tooltips, t("tip.tray")).clicked() { minimize = true; }
                         if ui.button(t("Exit application")).help(show_tooltips, t("tip.exit")).clicked() { exit = true; }
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                             ui.small(t("Preferences are saved automatically."));
@@ -637,14 +693,15 @@ impl eframe::App for App {
                 self.tutorial = Some(crate::tutorial::Tutorial::new());
                 ctx.request_repaint();
             }
-            if exit {
+            if previous_page != self.settings_page { ctx.request_repaint(); }
+            if choose_folder { self.change_config_folder(); }
+            if minimize {
+                self.settings_open = false;
+                self.remember_window(ctx);
                 if self.config != self.saved_config || self.password != self.saved_password { self.save_settings(false); }
-                if self.save_at.is_none() {
-                    self.runtime.begin_shutdown();
-                    self.exiting = true;
-                    ctx.request_repaint();
-                }
+                self.hide_window(ctx);
             }
+            if exit { self.request_exit(ctx); }
         }
         if self.credits_open {
             let mut open = self.credits_open;
@@ -682,6 +739,27 @@ impl eframe::App for App {
                     ui.add_space(6.0);
                 });
             self.credits_open = open;
+        }
+        if self.exit_prompt {
+            let mut confirm = false;
+            let mut cancel = false;
+            let modal = egui::Modal::new(egui::Id::new("confirm_exit")).show(ctx, |ui| {
+                ui.set_width(360.0);
+                ui.heading(t("Exit application"));
+                ui.add_space(6.0);
+                ui.label(t("exit.confirm"));
+                ui.checkbox(&mut self.exit_skip, t("Do not ask again"));
+                ui.add_space(8.0);
+                ui.horizontal(|ui| {
+                    if ui.button(t("Cancel")).clicked() { cancel = true; }
+                    if ui.button(t("Exit application")).clicked() { confirm = true; }
+                });
+            });
+            if modal.should_close() || cancel { self.exit_prompt = false; }
+            if confirm {
+                if self.exit_skip { self.config.confirm_exit = false; }
+                self.finish_exit(ctx);
+            }
         }
         if let Some(tutorial) = &mut self.tutorial {
             if tutorial.show(ctx, &mut self.config.language, &targets) {
