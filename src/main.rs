@@ -18,6 +18,8 @@ mod deploy;
 mod ui;
 mod updates;
 
+pub const WINDOW_TITLE: &str = "CFX AutoPull — Created by SMDZ Studios";
+
 fn main() -> eframe::Result<()> {
     #[cfg(windows)]
     let _instance = match startup::Instance::acquire() {
@@ -26,6 +28,7 @@ fn main() -> eframe::Result<()> {
     };
     let config = config::load().unwrap_or_default();
     let mut viewport = eframe::egui::ViewportBuilder::default()
+        .with_title(WINDOW_TITLE)
         .with_taskbar(true)
         .with_icon(eframe::egui::IconData { rgba: app_icon::rgba(64), width: 64, height: 64 })
         .with_inner_size(config.window_size.filter(|s| s[0] >= 760 && s[1] >= 540 && s[0] <= 7680 && s[1] <= 4320).map(|s| [s[0] as f32, s[1] as f32]).unwrap_or([1040.0, 720.0]))

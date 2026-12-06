@@ -9,7 +9,7 @@ pub fn wake_window() {
         fn ShowWindow(window: *mut c_void, command: i32) -> i32;
         fn SetForegroundWindow(window: *mut c_void) -> i32;
     }
-    let title: Vec<u16> = "CFX AutoPull".encode_utf16().chain(Some(0)).collect();
+    let title: Vec<u16> = crate::WINDOW_TITLE.encode_utf16().chain(Some(0)).collect();
     unsafe {
         let window = FindWindowW(ptr::null(), title.as_ptr());
         if !window.is_null() { ShowWindow(window, 9); SetForegroundWindow(window); }

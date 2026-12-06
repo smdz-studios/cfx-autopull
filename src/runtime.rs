@@ -12,6 +12,7 @@ struct State {
     next: Instant,
     logs: VecDeque<crate::log_view::Entry>,
     reports: HashMap<String, deploy::Report>,
+    stats: deploy::Statistics,
 }
 
 pub struct Runtime {
@@ -27,7 +28,7 @@ impl Runtime {
     pub fn new(config: Config, password: String, ctx: egui::Context) -> Self {
         let shared = Arc::new((Mutex::new(State {
             config, password, pending: None, busy: false, shutdown: false, offline: false,
-            next: Instant::now() + Duration::from_secs(2), logs: VecDeque::new(), reports: HashMap::new(),
+            next: Instant::now() + Duration::from_secs(2), logs: VecDeque::new(), reports: HashMap::new(), stats: deploy::Statistics::default(),
         }), Condvar::new()));
         let worker = Arc::clone(&shared);
         std::thread::spawn(move || {
@@ -56,7 +57,7 @@ impl Runtime {
                 };
                 ctx.request_repaint();
                 let online = crate::desktop::online();
-                if online {
+                let stats = if online {
                     let quiet = config.quiet_logs && !manual;
                     deploy::run(config, password, mode, &cached, |message| {
                         if quiet && message.starts_with("[GIT] ") && message.ends_with(": up to date") { return; }
@@ -65,13 +66,15 @@ impl Runtime {
                     }, |path, report| {
                         let mut state = lock.lock().unwrap();
                         state.reports.insert(path, report);
-                    });
+                    })
                 } else {
                     let mut state = lock.lock().unwrap();
                     if !state.offline { push(&mut state.logs, "[WARN] Windows reports no network connection; Git checks paused".into()); }
-                }
+                    deploy::Statistics::default()
+                };
                 {
                     let mut state = lock.lock().unwrap();
+                    state.stats.merge(stats);
                     state.busy = false;
                     if online && state.offline { push(&mut state.logs, "[INFO] Network connection restored".into()); }
                     state.offline = !online;
@@ -120,6 +123,8 @@ impl Runtime {
         let state = self.shared.0.lock().unwrap();
         state.busy || state.pending.is_some()
     }
+
+    pub fn statistics(&self) -> deploy::Statistics { self.shared.0.lock().unwrap().stats }
 
     pub fn offline(&self) -> bool { self.shared.0.lock().unwrap().offline }
 

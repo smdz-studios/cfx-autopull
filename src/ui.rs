@@ -352,6 +352,23 @@ impl eframe::App for App {
                 ui.label(if busy { t("Working...") } else if self.config.automatic && self.runtime.offline() { t("Waiting for network") } else if self.config.automatic { t("Monitoring") } else { t("Paused") });
             });
             targets[4] = Some(sync_row.response.rect);
+            ui.add_space(4.0);
+            let stats = self.runtime.statistics();
+            egui::Frame::group(ui.style()).inner_margin(egui::Margin::same(7)).show(ui, |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    ui.strong(t("Session statistics"));
+                    for (key, value, help, color) in [
+                        ("Synchronizations", stats.synchronized, "stats.sync", ui.visuals().text_color()),
+                        ("Resources updated", stats.updated, "stats.updated", ui.visuals().text_color()),
+                        ("RCON replies", stats.deployed, "stats.deployed", ui.visuals().text_color()),
+                        ("Errors", stats.errors, "stats.errors", if stats.errors > 0 { ui.visuals().error_fg_color } else { ui.visuals().text_color() }),
+                    ] {
+                        ui.separator();
+                        ui.label(format!("{}:", t(key))).help(show_tooltips, t(help));
+                        ui.colored_label(color, egui::RichText::new(value.to_string()).strong()).help(show_tooltips, t(help));
+                    }
+                });
+            });
             ui.separator();
             ui.add_enabled_ui(!busy, |ui| {
                 let server_group = ui.scope(|ui| {

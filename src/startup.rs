@@ -53,7 +53,7 @@ impl Instance {
             if GetLastError() == 183 {
                 CloseHandle(handle);
                 if !launched_by_windows() {
-                    let title: Vec<u16> = "CFX AutoPull".encode_utf16().chain(Some(0)).collect();
+                    let title: Vec<u16> = crate::WINDOW_TITLE.encode_utf16().chain(Some(0)).collect();
                     let window = FindWindowW(ptr::null(), title.as_ptr());
                     if !window.is_null() {
                         ShowWindow(window, 9);
