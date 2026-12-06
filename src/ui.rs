@@ -11,6 +11,7 @@ pub struct App {
     save_blocked: bool,
     credential_unavailable: bool,
     credits_open: bool,
+    settings_open: bool,
     next: Instant,
     worker: Option<Receiver<Event>>,
     logs: VecDeque<String>,
@@ -38,7 +39,7 @@ impl App {
         let mut app = Self {
             saved_config: config.clone(), saved_password: password.clone(),
             config, password, save_at: None, save_blocked: error.is_some(),
-            credential_unavailable: credential_error.is_some(), credits_open: false,
+            credential_unavailable: credential_error.is_some(), credits_open: false, settings_open: false,
             next: Instant::now() + Duration::from_secs(2), worker: None, logs: VecDeque::new(),
         };
         if let Some(e) = error {
@@ -155,27 +156,17 @@ impl eframe::App for App {
                 ui.heading("CFX AutoPull");
                 ui.label(format!("v{}", env!("CARGO_PKG_VERSION")));
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if ui.checkbox(&mut self.config.dark, t("Dark mode")).changed() {
-                        ctx.set_visuals(if self.config.dark { egui::Visuals::dark() } else { egui::Visuals::light() });
+                    let icon = egui::Image::new(egui::include_image!("../assets/icons/settings.svg"))
+                        .fit_to_exact_size(egui::vec2(20.0, 20.0))
+                        .tint(ui.visuals().text_color());
+                    if ui.add(egui::ImageButton::new(icon)).on_hover_text(t("Settings")).clicked() {
+                        self.settings_open = !self.settings_open;
+                        self.credits_open = false;
                     }
-                    if ui.button(t("Credits")).clicked() { self.credits_open = true; }
                     ui.label("SMDZ Studios");
                 });
             });
-            ui.horizontal_wrapped(|ui| {
-                ui.label("Push. Pull. Play. | FiveM & RedM");
-                ui.separator();
-                ui.label(t("Language"));
-                egui::ComboBox::from_id_salt("app_language")
-                    .selected_text(self.config.language.name())
-                    .show_ui(ui, |ui| {
-                        for option in Language::ALL {
-                            if ui.selectable_value(&mut self.config.language, option, option.name()).changed() {
-                                ctx.request_repaint();
-                            }
-                        }
-                    });
-            });
+            ui.label("Push. Pull. Play. | FiveM & RedM");
             ui.add_space(8.0);
         });
 
@@ -253,19 +244,54 @@ impl eframe::App for App {
                 }
             });
         });
-        if self.config != previous_config || self.password != previous_password {
-            if !self.save_blocked {
-                self.save_at = Some(Instant::now() + Duration::from_millis(500));
-            }
-        }
-        if let Some(deadline) = self.save_at {
-            if Instant::now() >= deadline || ctx.input(|i| i.viewport().close_requested()) {
-                self.save_settings(false);
-            } else {
-                ctx.request_repaint_after(deadline.saturating_duration_since(Instant::now()));
-            }
-        }
         if let Some(mode) = action { self.start(mode, ctx); }
+        if self.settings_open {
+            let mut open = self.settings_open;
+            let mut show_credits = false;
+            egui::Window::new(t("Settings"))
+                .id(egui::Id::new("settings_window"))
+                .open(&mut open)
+                .collapsible(false)
+                .resizable(false)
+                .default_width(340.0)
+                .anchor(egui::Align2::RIGHT_TOP, egui::vec2(-16.0, 58.0))
+                .show(ctx, |ui| {
+                    ui.set_min_width(300.0);
+                    ui.heading(t("Appearance"));
+                    if ui.checkbox(&mut self.config.dark, t("Dark mode")).changed() {
+                        ctx.set_visuals(if self.config.dark { egui::Visuals::dark() } else { egui::Visuals::light() });
+                    }
+                    ui.add_space(10.0);
+                    ui.separator();
+                    ui.add_space(6.0);
+                    ui.heading(t("Language"));
+                    ui.small(t("Choose your preferred language"));
+                    ui.add_space(6.0);
+                    egui::ScrollArea::vertical().id_salt("settings_languages").max_height(280.0).show(ui, |ui| {
+                        for option in Language::ALL {
+                            ui.horizontal(|ui| {
+                                let selected = self.config.language == option;
+                                let flag = egui::Image::new(crate::icons::flag(option))
+                                    .fit_to_exact_size(egui::vec2(24.0, 16.0))
+                                    .sense(egui::Sense::click());
+                                let flag_clicked = ui.add(flag).clicked();
+                                let clicked = ui.selectable_label(selected, option.name()).clicked();
+                                if flag_clicked || clicked {
+                                    self.config.language = option;
+                                    ctx.request_repaint();
+                                }
+                            });
+                            ui.add_space(3.0);
+                        }
+                    });
+                    ui.add_space(10.0);
+                    ui.separator();
+                    ui.add_space(6.0);
+                    if ui.button(t("Credits")).clicked() { show_credits = true; }
+                });
+            self.settings_open = open && !show_credits;
+            if show_credits { self.credits_open = true; }
+        }
         if self.credits_open {
             let mut open = self.credits_open;
             egui::Window::new(t("Credits"))
@@ -303,6 +329,18 @@ impl eframe::App for App {
                     ui.add_space(6.0);
                 });
             self.credits_open = open;
+        }
+        if self.config != previous_config || self.password != previous_password {
+            if !self.save_blocked {
+                self.save_at = Some(Instant::now() + Duration::from_millis(500));
+            }
+        }
+        if let Some(deadline) = self.save_at {
+            if Instant::now() >= deadline || ctx.input(|i| i.viewport().close_requested()) {
+                self.save_settings(false);
+            } else {
+                ctx.request_repaint_after(deadline.saturating_duration_since(Instant::now()));
+            }
         }
     }
 }

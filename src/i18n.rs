@@ -65,6 +65,9 @@ impl Language {
 
     pub fn text(self, key: &'static str) -> &'static str {
         let translations = match key {
+            "Settings" => ["Settings", "Ajustes", "Einstellungen", "Paramètres", "Definições", "Configurações", "Impostazioni", "Instellingen", "Ustawienia", "Ayarlar", "Настройки"],
+            "Appearance" => ["Appearance", "Apariencia", "Darstellung", "Apparence", "Aparência", "Aparência", "Aspetto", "Weergave", "Wygląd", "Görünüm", "Внешний вид"],
+            "Choose your preferred language" => ["Choose your preferred language", "Elige tu idioma preferido", "Wähle deine bevorzugte Sprache", "Choisissez votre langue préférée", "Escolha o seu idioma", "Escolha seu idioma", "Scegli la lingua preferita", "Kies je voorkeurstaal", "Wybierz preferowany język", "Tercih ettiğiniz dili seçin", "Выберите предпочитаемый язык"],
             "Language" => ["Language", "Idioma", "Sprache", "Langue", "Idioma", "Idioma", "Lingua", "Taal", "Język", "Dil", "Язык"],
             "Dark mode" => ["Dark mode", "Modo oscuro", "Dunkelmodus", "Mode sombre", "Modo escuro", "Modo escuro", "Tema scuro", "Donkere modus", "Tryb ciemny", "Koyu tema", "Тёмная тема"],
             "Credits" => ["Credits", "Créditos", "Mitwirkende", "Crédits", "Créditos", "Créditos", "Crediti", "Credits", "Autorzy", "Katkıda bulunanlar", "Авторы"],
