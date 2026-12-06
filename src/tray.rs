@@ -18,7 +18,7 @@ impl Tray {
         let menu = Menu::new();
         for item in &items { menu.append(item).map_err(|e| e.to_string())?; }
         let icon = Icon::from_rgba(crate::app_icon::rgba(32), 32, 32).map_err(|e| e.to_string())?;
-        let tray = TrayIconBuilder::new().with_tooltip("CFX AutoPull").with_menu(Box::new(menu)).with_icon(icon).build().map_err(|e| e.to_string())?;
+        let tray = TrayIconBuilder::new().with_tooltip("CFX AutoPull").with_menu(Box::new(menu)).with_menu_on_left_click(false).with_icon(icon).build().map_err(|e| e.to_string())?;
         let (tx, actions) = std::sync::mpsc::channel();
         let ids = items.each_ref().map(|item| item.id().clone());
         let repaint = ctx.clone();
@@ -32,7 +32,7 @@ impl Tray {
             }
         }));
         let repaint = ctx.clone();
-        TrayIconEvent::set_event_handler(Some(move |event| {
+        TrayIconEvent::set_event_handler(Some(move |event: TrayIconEvent| {
             if matches!(event, TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. }) {
                 let _ = tx.send(Action::Open);
                 crate::desktop::wake_window();

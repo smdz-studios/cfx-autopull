@@ -87,7 +87,7 @@ impl App {
         if credential_error.is_some() { config.automatic = false; }
         let minimize_on_launch = crate::startup::launched_by_windows() && config.start_with_windows && config.start_minimized;
         let runtime = crate::runtime::Runtime::new(config.clone(), password.clone(), cc.egui_ctx.clone());
-        let tray = crate::tray::Tray::new(&cc.egui_ctx, config.language).ok();
+        let (tray, tray_error) = match crate::tray::Tray::new(&cc.egui_ctx, config.language) { Ok(tray) => (Some(tray), None), Err(e) => (None, Some(e)) };
         let mut app = Self {
             saved_config: config.clone(), saved_password: password.clone(),
             config, password, save_at: None, save_blocked: error.is_some(),
@@ -101,6 +101,7 @@ impl App {
             app.config.automatic = false;
             app.log(format!("[WARN] {e}. Enter the password again; monitoring is paused."));
         }
+        if let Some(e) = tray_error { app.log(format!("[WARN] Tray unavailable; using taskbar: {e}")); }
         app.log("[INFO] Ready. Add local repositories to begin.".into());
         app
     }
@@ -232,7 +233,7 @@ impl eframe::App for App {
         } else if self.opening.is_none() {
             self.opening = Some(Instant::now());
         }
-        if self.hidden && ctx.input(|i| i.viewport().focused.unwrap_or(false)) { self.hidden = false; }
+        if self.hidden && ctx.input(|i| i.focused) { self.hidden = false; }
         if self.hidden || ctx.input(|i| i.viewport().minimized.unwrap_or(false)) {
             if self.save_at.is_some() { self.save_settings(false); }
             return;
@@ -248,6 +249,7 @@ impl eframe::App for App {
         self.health.update(ctx, &self.config.endpoint, &self.password, busy);
         self.updates.update(ctx, self.config.check_updates);
         let mut action = None;
+        let mut desktop_error = None;
         let reports = self.runtime.reports();
         let mut discover = None;
         if let Some(rx) = &self.discovery {
@@ -283,8 +285,8 @@ impl eframe::App for App {
             ui.horizontal(|ui| {
                 ui.heading(t("Activity"));
                 if ui.button(t("Clear")).help(show_tooltips, t("tip.clear")).clicked() { self.logs.clear(); }
-                if ui.button(t("Copy logs")).clicked() { ctx.copy_text(self.logs.iter().map(|e| e.display()).collect::<Vec<_>>().join("\n")); }
-                if ui.button(t("Export logs")).clicked() {
+                if ui.button(t("Copy logs")).help(show_tooltips, t("Copy all retained activity messages")).clicked() { ctx.copy_text(self.logs.iter().map(|e| e.display()).collect::<Vec<_>>().join("\n")); }
+                if ui.button(t("Export logs")).help(show_tooltips, t("Save all retained activity messages as a text file")).clicked() {
                     if let Err(e) = crate::desktop::save_log(&self.logs.iter().map(|e| e.display()).collect::<Vec<_>>().join("\n")) { self.log(format!("[ERROR] {e}")); }
                 }
             });
@@ -293,7 +295,7 @@ impl eframe::App for App {
                     ui.selectable_value(&mut self.log_filter, filter, t(filter));
                 }
                 ui.add(egui::TextEdit::singleline(&mut self.log_search).hint_text(t("Search logs")).desired_width(150.0));
-                ui.checkbox(&mut self.config.quiet_logs, t("Hide idle logs"));
+                ui.checkbox(&mut self.config.quiet_logs, t("Hide idle logs")).help(show_tooltips, t("Skip routine automatic checks in the activity log"));
             });
             ui.scope(|ui| {
                 ui.spacing_mut().scroll.floating = false;
@@ -317,7 +319,7 @@ impl eframe::App for App {
             ui.horizontal(|ui| {
                 ui.checkbox(&mut self.config.automatic, t("Automatic sync")).help(show_tooltips, t("tip.automatic"));
                 if ui.add_enabled(!busy, egui::Button::new(t("Sync now"))).help(show_tooltips, t("tip.sync")).disabled_help(show_tooltips, t("tip.sync")).clicked() { action = Some(Mode::Sync); }
-                ui.label(if busy { t("Working...") } else if self.config.automatic { t("Monitoring") } else { t("Paused") });
+                ui.label(if busy { t("Working...") } else if self.config.automatic && self.runtime.offline() { t("Waiting for network") } else if self.config.automatic { t("Monitoring") } else { t("Paused") });
             });
             ui.separator();
             ui.add_enabled_ui(!busy, |ui| {
@@ -365,7 +367,7 @@ impl eframe::App for App {
                 ui.horizontal(|ui| {
                     ui.heading(t("Repositories"));
                     if ui.button(t("+ Add repository")).help(show_tooltips, t("tip.add")).clicked() { self.config.repositories.push(Repository::default()); }
-                    if ui.button(t("Discover repositories")).clicked() { self.discovery_open = true; if self.discovery.is_none() { discover = Some(None); } }
+                    if ui.button(t("Discover repositories")).help(show_tooltips, t("Search local Git folders")).clicked() { self.discovery_open = true; if self.discovery.is_none() { discover = Some(None); } }
                 });
                 let mut remove = None;
                 egui::ScrollArea::vertical().show(ui, |ui| {
@@ -389,7 +391,7 @@ impl eframe::App for App {
                                     ui.checkbox(&mut repo.enabled, t("Monitor")).help(show_tooltips, t("tip.monitor"));
                                     ui.checkbox(&mut repo.deploy, t("Auto deploy")).help(show_tooltips, t("tip.deploy"));
                                     if ui.button(t("Sync resource")).help(show_tooltips, t("tip.one")).clicked() { action = Some(Mode::SyncOne(i)); }
-                                    if ui.button("GitHub Desktop").clicked() { let _ = crate::desktop::open_repository(std::path::Path::new(&repo.path)); }
+                                    if ui.button("GitHub Desktop").clicked() { if let Err(e) = crate::desktop::open_repository(std::path::Path::new(&repo.path)) { desktop_error = Some(e); } }
                                 });
                                 egui::CollapsingHeader::new(t("Repository settings")).default_open(repo.path.is_empty()).show(ui, |ui| {
                                     ui.horizontal(|ui| {
@@ -421,6 +423,7 @@ impl eframe::App for App {
                 }
             });
         });
+        if let Some(e) = desktop_error { self.log(format!("[ERROR] {e}")); }
         if self.discovery_open {
             let mut open = self.discovery_open;
             egui::Window::new(t("Discover repositories")).open(&mut open).default_width(620.0).show(ctx, |ui| {
@@ -430,7 +433,7 @@ impl eframe::App for App {
                     if ui.add_enabled(self.discovery.is_none(), egui::Button::new(t("Browse"))).clicked() {
                         if let Some(path) = crate::desktop::pick_folder() { discover = Some(Some(path)); }
                     }
-                    if self.discovery.is_some() { ui.spinner(); }
+                    if self.discovery.is_some() { ui.spinner(); } else if self.discovered.is_empty() { ui.small(t("No repositories found")); }
                 });
                 egui::ScrollArea::vertical().max_height(380.0).show(ui, |ui| {
                     for repo in &self.discovered {
@@ -528,7 +531,7 @@ impl eframe::App for App {
                             }
                         }
                     });
-                    ui.small(t("Closing the window minimizes the application."));
+                    ui.small(t("Closing the window hides the application in the notification area."));
                 });
             self.settings_open = open && !show_credits;
             if show_credits { self.credits_open = true; }
@@ -595,7 +598,9 @@ impl eframe::App for App {
             if let Some(tray) = &self.tray { tray.language(self.config.language); }
         }
         if self.config != previous_config || self.password != previous_password {
-            self.runtime.configure(&self.config, &self.password);
+            if self.config.repositories != previous_config.repositories || self.config.automatic != previous_config.automatic || self.config.endpoint != previous_config.endpoint || self.config.interval != previous_config.interval || self.config.quiet_logs != previous_config.quiet_logs || self.password != previous_password {
+                self.runtime.configure(&self.config, &self.password);
+            }
             if !self.save_blocked {
                 self.save_at = Some(Instant::now() + Duration::from_millis(500));
                 if self.config.start_with_windows != previous_config.start_with_windows || self.config.start_minimized != previous_config.start_minimized {

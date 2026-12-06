@@ -75,7 +75,7 @@ pub fn discover(root: Option<PathBuf>) -> Vec<crate::config::Repository> {
                 if crate::git::valid_branch(&branch) {
                     let display = path.to_string_lossy();
                     let name = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
-                    result.push(crate::config::Repository { path: display.strip_prefix(r"\\?\").unwrap_or(&display).to_owned(), branch, resource: name, enabled: false, deploy: false });
+                    result.push(crate::config::Repository { path: if display.starts_with(r"\\?\UNC\") { format!(r"\\{}", &display[8..]) } else { display.strip_prefix(r"\\?\").unwrap_or(&display).to_owned() }, branch, resource: name, enabled: false, deploy: false });
                 }
             }
             continue;

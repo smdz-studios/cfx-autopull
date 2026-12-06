@@ -92,6 +92,7 @@ impl Runtime {
         } else if state.config.interval != config.interval {
             state.next = Instant::now() + Duration::from_secs(config.interval.clamp(5, 3600));
         }
+        state.reports.retain(|path, _| config.repositories.iter().any(|repo| &repo.path == path));
         state.config = config.clone();
         state.password.clear();
         state.password.push_str(password);
@@ -119,6 +120,8 @@ impl Runtime {
         let state = self.shared.0.lock().unwrap();
         state.busy || state.pending.is_some()
     }
+
+    pub fn offline(&self) -> bool { self.shared.0.lock().unwrap().offline }
 
     pub fn reports(&self) -> HashMap<String, deploy::Report> { self.shared.0.lock().unwrap().reports.clone() }
 
@@ -171,6 +174,6 @@ mod tests {
         }
         assert!(!runtime.busy());
         let logs = runtime.drain();
-        assert!(logs.iter().any(|line| line == "[INFO] Operation ended"));
+        assert!(logs.iter().any(|line| line.message == "[INFO] Operation ended"));
     }
 }

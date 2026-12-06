@@ -30,7 +30,7 @@ fn main() -> eframe::Result<()> {
         .with_inner_size(config.window_size.filter(|s| s[0] >= 760 && s[1] >= 540 && s[0] <= 7680 && s[1] <= 4320).map(|s| [s[0] as f32, s[1] as f32]).unwrap_or([1040.0, 720.0]))
         .with_min_inner_size([760.0, 540.0])
         .with_maximized(config.window_maximized);
-    if let Some([x, y]) = config.window_position.filter(|p| p[0].abs() < 16000 && p[1].abs() < 16000) {
+    if let Some([x, y]) = config.window_position.filter(|p| (-16000..16000).contains(&p[0]) && (-16000..16000).contains(&p[1])) {
         viewport = viewport.with_position([x as f32, y as f32]);
     }
     let options = eframe::NativeOptions {
