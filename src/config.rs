@@ -32,11 +32,15 @@ pub struct Config {
     pub start_with_windows: bool,
     pub start_minimized: bool,
     pub credential: Option<StoredCredential>,
+    pub window_size: Option<[i32; 2]>,
+    pub window_position: Option<[i32; 2]>,
+    pub window_maximized: bool,
+    pub quiet_logs: bool,
 }
 
 impl Default for Config {
     fn default() -> Self {
-        Self { repositories: Vec::new(), endpoint: "127.0.0.1:30120".into(), interval: 15, dark: false, show_tooltips: true, check_updates: true, language: Language::default(), automatic: false, start_with_windows: false, start_minimized: false, credential: None }
+        Self { repositories: Vec::new(), endpoint: "127.0.0.1:30120".into(), interval: 15, dark: false, show_tooltips: true, check_updates: true, language: Language::default(), automatic: false, start_with_windows: false, start_minimized: false, credential: None, window_size: None, window_position: None, window_maximized: false, quiet_logs: true }
     }
 }
 

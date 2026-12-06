@@ -3,7 +3,7 @@ use eframe::egui;
 
 pub fn flag(language: Language) -> egui::ImageSource<'static> {
     match language {
-        Language::En => egui::include_image!("../assets/flags/gb.svg"),
+        Language::En => egui::include_image!("../assets/flags/us.svg"),
         Language::Es => egui::include_image!("../assets/flags/es.svg"),
         Language::De => egui::include_image!("../assets/flags/de.svg"),
         Language::Fr => egui::include_image!("../assets/flags/fr.svg"),

@@ -65,7 +65,7 @@ GitHub Desktop does not need to remain open. No resource restart is triggered by
 
 | | Language | | Language |
 | :---: | :--- | :---: | :--- |
-| <img src="assets/flags/gb.svg" width="24" alt="UK"> | English | <img src="assets/flags/es.svg" width="24" alt="Spain"> | Español |
+| <img src="assets/flags/us.svg" width="24" alt="United States"> | English | <img src="assets/flags/es.svg" width="24" alt="Spain"> | Español |
 | <img src="assets/flags/de.svg" width="24" alt="Germany"> | Deutsch | <img src="assets/flags/fr.svg" width="24" alt="France"> | Français |
 | <img src="assets/flags/pt.svg" width="24" alt="Portugal"> | Português | <img src="assets/flags/br.svg" width="24" alt="Brazil"> | Português (Brasil) |
 | <img src="assets/flags/it.svg" width="24" alt="Italy"> | Italiano | <img src="assets/flags/nl.svg" width="24" alt="Netherlands"> | Nederlands |

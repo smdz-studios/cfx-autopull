@@ -55,6 +55,8 @@ pub struct App {
     logs: VecDeque<String>,
     health: crate::health::Health,
     updates: crate::updates::Checker,
+    tray: Option<crate::tray::Tray>,
+    hidden: bool,
 }
 
 impl App {
@@ -80,11 +82,12 @@ impl App {
         if credential_error.is_some() { config.automatic = false; }
         let minimize_on_launch = crate::startup::launched_by_windows() && config.start_with_windows && config.start_minimized;
         let runtime = crate::runtime::Runtime::new(config.clone(), password.clone(), cc.egui_ctx.clone());
+        let tray = crate::tray::Tray::new(&cc.egui_ctx, config.language).ok();
         let mut app = Self {
             saved_config: config.clone(), saved_password: password.clone(),
             config, password, save_at: None, save_blocked: error.is_some(),
             credential_unavailable: credential_error.is_some(), credits_open: false, settings_open: false,
-            runtime, minimize_on_launch, exiting: false, opening: None, logs: VecDeque::new(), health: crate::health::Health::new(), updates: crate::updates::Checker::new(),
+            runtime, minimize_on_launch, exiting: false, opening: None, logs: VecDeque::new(), health: crate::health::Health::new(), updates: crate::updates::Checker::new(), tray, hidden: false,
         };
         if let Some(e) = error {
             app.log(format!("[ERROR] Configuration: {e}. Automatic saving is disabled to protect the existing file. Use Save settings to replace it explicitly."));
@@ -138,6 +141,34 @@ impl App {
         }
     }
 
+    fn hide_window(&mut self, ctx: &egui::Context) {
+        if self.tray.is_some() {
+            self.hidden = true;
+            ctx.send_viewport_cmd(egui::ViewportCommand::Visible(false));
+        } else {
+            ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true));
+        }
+    }
+
+    fn remember_window(&mut self, ctx: &egui::Context) {
+        if self.hidden { return; }
+        ctx.input(|input| {
+            let viewport = input.viewport();
+            if viewport.minimized.unwrap_or(false) { return; }
+            self.config.window_maximized = viewport.maximized.unwrap_or(false);
+            if !self.config.window_maximized {
+                if let Some(rect) = viewport.inner_rect {
+                    if rect.width() >= 760.0 && rect.height() >= 540.0 {
+                        self.config.window_size = Some([rect.width().round() as i32, rect.height().round() as i32]);
+                    }
+                }
+                if let Some(rect) = viewport.outer_rect {
+                    self.config.window_position = Some([rect.min.x.round() as i32, rect.min.y.round() as i32]);
+                }
+            }
+        });
+    }
+
     fn poll(&mut self) {
         for message in self.runtime.drain() { self.log(message); }
     }
@@ -147,6 +178,25 @@ impl App {
 impl eframe::App for App {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.poll();
+        let actions = self.tray.as_ref().map(|tray| tray.drain()).unwrap_or_default();
+        for action in actions {
+            self.hidden = false;
+            ctx.send_viewport_cmd(egui::ViewportCommand::Visible(true));
+            ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(false));
+            match action {
+                crate::tray::Action::Open => {},
+                crate::tray::Action::Sync => { self.runtime.request(Mode::Sync); },
+                crate::tray::Action::Toggle => {
+                    self.config.automatic = !self.config.automatic;
+                    self.runtime.configure(&self.config, &self.password);
+                    self.save_settings(false);
+                },
+                crate::tray::Action::Exit => {
+                    self.save_settings(false);
+                    if self.save_at.is_none() { self.runtime.begin_shutdown(); self.exiting = true; }
+                },
+            }
+        }
         if self.exiting {
             if self.runtime.busy() {
                 if ctx.input(|i| i.viewport().close_requested()) {
@@ -163,21 +213,25 @@ impl eframe::App for App {
             if self.save_at.is_some() { self.save_settings(false); }
             self.settings_open = false;
             self.credits_open = false;
-            ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true));
+            self.remember_window(ctx);
+            self.save_settings(false);
+            self.hide_window(ctx);
             return;
         }
         if self.minimize_on_launch {
             self.minimize_on_launch = false;
-            ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true));
+            self.hide_window(ctx);
         } else if self.opening.is_none() {
             self.opening = Some(Instant::now());
         }
-        if ctx.input(|i| i.viewport().minimized.unwrap_or(false)) {
+        if self.hidden && ctx.input(|i| i.viewport().focused.unwrap_or(false)) { self.hidden = false; }
+        if self.hidden || ctx.input(|i| i.viewport().minimized.unwrap_or(false)) {
             if self.save_at.is_some() { self.save_settings(false); }
             return;
         }
 
         let previous_config = self.config.clone();
+        self.remember_window(ctx);
         let previous_password = self.password.clone();
         let language = self.config.language;
         let show_tooltips = self.config.show_tooltips;
@@ -446,6 +500,9 @@ impl eframe::App for App {
         if self.config.endpoint != previous_config.endpoint || self.password != previous_password {
             self.health.invalidate(&self.config.endpoint, &self.password);
             ctx.request_repaint();
+        }
+        if self.config.language != previous_config.language {
+            if let Some(tray) = &self.tray { tray.language(self.config.language); }
         }
         if self.config != previous_config || self.password != previous_password {
             self.runtime.configure(&self.config, &self.password);
