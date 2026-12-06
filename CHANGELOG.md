@@ -17,7 +17,10 @@ Release history and source commits.
 - Log actual RCON test results and state changes without periodic RCON polling or duplicate messages.
 - Keep credentials out of startup diagnostics.
 
-**Commit:** [`1632522`](https://github.com/smdz-studios/cfx-autopull/commit/1632522412613cb8d4bdf020b253ae5613987499)
+- Add live session statistics for repository checks, file updates, RCON deployment replies and failures.
+- Append studio attribution to the Windows title while retaining tray restoration and single-instance behavior.
+
+**Commits:** [`1632522`](https://github.com/smdz-studios/cfx-autopull/commit/1632522412613cb8d4bdf020b253ae5613987499) · [`2d46436`](https://github.com/smdz-studios/cfx-autopull/commit/2d46436db7e47bcbb07612e309c45cc71d5cf379) · [`280fde8`](https://github.com/smdz-studios/cfx-autopull/commit/280fde891b0d57c87aedee8690f49a265f52cc11)
 
 ## v1.2.0 — Guided onboarding
 
