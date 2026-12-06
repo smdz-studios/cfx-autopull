@@ -17,6 +17,8 @@ Release history and source commits.
 - Distinguish invalid configuration, missing credentials, rejected authentication, disabled RCON and connection failures.
 - Add a manual RCON test and localized validation messages.
 
+**Commit:** [`338e591`](https://github.com/smdz-studios/cfx-autopull/commit/338e591c38c39114c5c523987d766d514b3fc0c4)
+
 ## Unreleased
 
 - Simplify the product overview, installation guide, FAQ and support policies; consolidate repeated information. ([`5c5ccd8`](https://github.com/smdz-studios/cfx-autopull/commit/5c5ccd82f56e495be3a57547822f17e4e8afbf59))
