@@ -43,7 +43,7 @@ GitHub Desktop does not need to remain open. No resource restart is triggered by
 | Version checker | Check official releases and notify when a newer portable build is available. |
 | Connection status | See the latest authenticated RCON check. |
 | Windows startup | Launch at sign-in and optionally start minimized. |
-| Background monitoring | Continue automatic synchronization while minimized. |
+| Background monitoring | Closing the window minimizes the app to the taskbar without stopping automatic synchronization. |
 | Persistent settings | Remember repositories, server settings and preferences; protect saved passwords with Windows DPAPI. |
 | Native Rust interface | Light and dark themes, colored activity logs and 11 interface languages. |
 
@@ -54,7 +54,7 @@ GitHub Desktop does not need to remain open. No resource restart is triggered by
 1. Download **CFX-AutoPull-Portable.exe** from [Releases](https://github.com/smdz-studios/cfx-autopull/releases/latest).
 2. Open the application and add your local repository. Its existing Git remote (`origin`) supplies the repository URL.
 3. Configure the branch, resource name and optional RCON connection using the [FXServer startup instructions](INSTALL.md#3-enable-rcon-optional).
-4. Test with **Sync now**, then enable **Automatic sync**.
+4. Test with **Sync now**, then enable **Automatic sync**. Use **Settings → Exit application** to stop monitoring and quit.
 
 [Read the complete installation guide →](INSTALL.md)
 
@@ -91,7 +91,7 @@ GitHub Desktop does not need to remain open. No resource restart is triggered by
 
 [Website](https://smdzstudios.com/) · [Discord](https://discord.gg/6HPcHR4N8m) · [Store](https://smdz-studios.tebex.io/)
 
-<sub>Proprietary freeware · [License](LICENSE) · Copyright © 2026 SMDZ Studios.</sub>
+<sub>Proprietary freeware · [License](LICENSE) · Copyright © 2024 SMDZ Studios.</sub>
 
 <sub>Independent project. Not affiliated with Cfx.re or Rockstar Games.</sub>
 

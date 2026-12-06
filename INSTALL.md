@@ -113,7 +113,7 @@ An unchanged repository or empty commit does not trigger a restart. Confirm succ
 
 ## 6. Enable automation
 
-Enable **Automatic sync** and leave the program running. You can minimize it without stopping synchronization.
+Enable **Automatic sync** and leave the program running. Clicking the Windows close button (X) minimizes CFX AutoPull to the taskbar and keeps monitoring active.
 
 To launch at Windows sign-in, open **Settings**:
 
@@ -122,13 +122,13 @@ To launch at Windows sign-in, open **Settings**:
 | Start with Windows | Launch for the current Windows user. |
 | Start minimized | Launch in the taskbar; available only with Windows startup enabled. |
 
-Automatic sync must be enabled separately. Closing the application stops monitoring; pausing allows an operation already in progress to finish.
+Automatic sync must be enabled separately. To stop monitoring without exiting, disable Automatic sync. To quit completely, open **Settings → Exit application**. Any active synchronization is allowed to finish before the program exits.
 
 ## 7. Update or uninstall
 
-**Update:** check for a new version in Settings → Credits or use the update notification in the header. Automatic checks can be disabled in Settings → Appearance. When an update is available, open the official release page, close the application, verify the new executable and replace the old one. Your settings are retained. The app does not download or install updates automatically.
+**Update:** check for a new version in Settings → Credits or use the update notification in the header. Automatic checks can be disabled in Settings → Appearance. When an update is available, open the official release page, quit using Settings → Exit application, verify the new executable and replace the old one. Your settings are retained. The app does not download or install updates automatically.
 
-**Uninstall:** disable Start with Windows, close the application and delete the executable. To remove saved settings as well, back up and delete:
+**Uninstall:** disable Start with Windows, select Settings → Exit application and delete the executable. To remove saved settings as well, back up and delete:
 
 ```text
 %LOCALAPPDATA%\CFX-AutoPull\

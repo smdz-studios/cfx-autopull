@@ -96,7 +96,7 @@ The app supports multiple local repositories and one RCON endpoint. Multiple ser
 <details>
 <summary><strong>Does monitoring continue when I close the app?</strong></summary>
 
-No. Minimize it instead to keep automatic synchronization running. See [Enable automation](INSTALL.md#6-enable-automation) for Windows startup options.
+Yes, if Automatic sync is enabled. The Windows close button (X) minimizes the application to the taskbar. To stop monitoring and quit completely, select Settings → Exit application. Any active synchronization finishes before exit. See [Enable automation](INSTALL.md#6-enable-automation).
 
 </details>
 
