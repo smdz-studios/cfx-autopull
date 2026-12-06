@@ -1,0 +1,40 @@
+name: Feature v0.1.2 public preview
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/feature-v0.1.2.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: feature-v0.1.2
+  cancel-in-progress: false
+
+jobs:
+  feature:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: v0.1.2
+    steps:
+      - name: Verify published release and successful build
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/actions/runs/47627111403" | jq -e '.conclusion == "success" and .head_sha == "8a20e1c692c44bdfd6f81a9ae440bb4dc8a7bd8a"'
+          gh api "repos/$GH_REPO/releases/tags/$TAG" > release.json
+          jq -e '.draft == false and ([.assets[].name] | index("CFX-AutoPull-Portable.exe") != null) and ([.assets[].name] | index("SHA256SUMS.txt") != null)' release.json
+          jq -r '.body' release.json | sed 's/This is a prerelease for testing/This is a public developer preview for testing/' > notes.md
+      - name: Feature existing public preview as Latest
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release edit "$TAG" --repo "$GH_REPO" --prerelease=false --latest --notes-file notes.md
+          gh api "repos/$GH_REPO/releases/latest" | jq -e --arg tag "$TAG" '.tag_name == $tag and .draft == false and .prerelease == false'
