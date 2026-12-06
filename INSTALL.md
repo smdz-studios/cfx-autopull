@@ -50,7 +50,7 @@ Skip this step if you only want Git synchronization.
    rcon_password "REPLACE_WITH_YOUR_OWN_STRONG_PASSWORD"
    ```
 
-3. Use your own random password. The app accepts ASCII letters, digits and these symbols: `-_.!@#$%^&*+=`.
+3. Use your own random password. Use a password without spaces or control characters.
 4. Save the configuration and start FXServer.
 
 > [!WARNING]
@@ -62,11 +62,11 @@ Under **Development server**:
 
 | Field | Example | Description |
 | :--- | :--- | :--- |
-| RCON endpoint | `127.0.0.1:30120` | Numeric server IP and actual UDP port. |
+| RCON endpoint | `127.0.0.1:30120` | Server IP or localhost and actual UDP port. |
 | Password | Your RCON password | Same password as in server.cfg. |
 | Interval (seconds) | `15` | Delay between completed checks (5–3600 seconds). |
 
-Use `127.0.0.1` when FXServer runs on the same machine. If RCON is configured, wait for the connection indicator to turn green.
+Use `127.0.0.1` when FXServer runs on the same machine. If RCON is configured, click **Test RCON** and wait for the connection indicator to turn green. Enter the password without surrounding quotation marks.
 
 Click **+ Add repository**:
 

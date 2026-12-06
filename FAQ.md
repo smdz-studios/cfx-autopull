@@ -55,11 +55,11 @@ Check Monitor, Auto deploy, branch, resource name and the activity log. If anoth
 | Color | Status |
 | :--- | :--- |
 | Green | Authenticated RCON response received. |
-| Red | Unavailable or rejected request. |
+| Red | Invalid settings, unavailable server, rejected password or RCON disabled. |
 | Yellow | Check pending or in progress. |
-| Gray | Missing or invalid configuration. |
+| Gray | Missing address or password. |
 
-Checks use a read-only server variable query approximately every 30 seconds while the app is visible. They do not restart resources, but may appear in FXServer logs.
+Use **Test RCON** for an immediate check. The password must match server.cfg without the surrounding quotation marks. Checks use a read-only server variable query approximately every 30 seconds while the app is visible. They do not restart resources, but may appear in FXServer logs.
 
 </details>
 

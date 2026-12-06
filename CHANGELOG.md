@@ -10,6 +10,13 @@ Release history and source commits.
 
 ---
 
+## v0.2.3 — Development release
+
+- Accept RCON password tokens without arbitrary punctuation restrictions and support localhost endpoints.
+- Send RCON commands without a trailing NUL byte.
+- Distinguish invalid configuration, missing credentials, rejected authentication, disabled RCON and connection failures.
+- Add a manual RCON test and localized validation messages.
+
 ## Unreleased
 
 - Simplify the product overview, installation guide, FAQ and support policies; consolidate repeated information. ([`5c5ccd8`](https://github.com/smdz-studios/cfx-autopull/commit/5c5ccd82f56e495be3a57547822f17e4e8afbf59))
