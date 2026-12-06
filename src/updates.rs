@@ -137,24 +137,24 @@ mod tests {
 
     #[test]
     fn compares_versions_numerically() {
-        assert_eq!(evaluate(release("v0.2.10"), "0.2.9"), Ok(Some("0.2.10".into())));
-        assert_eq!(evaluate(release("v0.2.5"), "0.2.5"), Ok(None));
-        assert_eq!(evaluate(release("v0.2.4"), "0.2.5"), Ok(None));
-        for tag in ["v0.2", "v0.2.6-beta", "v0.02.6", "v0.2.6.1", "v+1.2.3", "v0.2.999999999999"] {
-            assert_eq!(evaluate(release(tag), "0.2.5"), Err(()));
+        assert_eq!(evaluate(release("v1.2.10"), "1.2.9"), Ok(Some("1.2.10".into())));
+        assert_eq!(evaluate(release("v1.2.5"), "1.2.5"), Ok(None));
+        assert_eq!(evaluate(release("v1.2.4"), "1.2.5"), Ok(None));
+        for tag in ["v1.2", "v1.2.6-beta", "v1.02.6", "v1.2.6.1", "v+1.2.3", "v1.2.999999999999"] {
+            assert_eq!(evaluate(release(tag), "1.2.5"), Err(()));
         }
     }
 
     #[test]
     fn excludes_drafts_previews_and_missing_binaries() {
-        let mut candidate = release("v0.3.0");
+        let mut candidate = release("v1.3.0");
         candidate.draft = true;
-        assert_eq!(evaluate(candidate, "0.2.5"), Err(()));
-        let mut candidate = release("v0.3.0");
+        assert_eq!(evaluate(candidate, "1.2.5"), Err(()));
+        let mut candidate = release("v1.3.0");
         candidate.prerelease = true;
-        assert_eq!(evaluate(candidate, "0.2.5"), Err(()));
-        let mut candidate = release("v0.3.0");
+        assert_eq!(evaluate(candidate, "1.2.5"), Err(()));
+        let mut candidate = release("v1.3.0");
         candidate.assets.clear();
-        assert_eq!(evaluate(candidate, "0.2.5"), Err(()));
+        assert_eq!(evaluate(candidate, "1.2.5"), Err(()));
     }
 }

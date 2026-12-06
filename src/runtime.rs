@@ -85,10 +85,18 @@ impl Runtime {
     pub fn request(&self, mode: Mode) -> bool {
         let (lock, wake) = &*self.shared;
         let mut state = lock.lock().unwrap();
-        if state.busy || state.pending.is_some() { return false; }
+        if state.shutdown || state.busy || state.pending.is_some() { return false; }
         state.pending = Some(mode);
         wake.notify_one();
         true
+    }
+
+    pub fn begin_shutdown(&self) {
+        let (lock, wake) = &*self.shared;
+        let mut state = lock.lock().unwrap();
+        state.shutdown = true;
+        state.pending = None;
+        wake.notify_one();
     }
 
     pub fn busy(&self) -> bool {
@@ -103,9 +111,7 @@ impl Runtime {
 
 impl Drop for Runtime {
     fn drop(&mut self) {
-        let (lock, wake) = &*self.shared;
-        lock.lock().unwrap().shutdown = true;
-        wake.notify_one();
+        self.begin_shutdown();
     }
 }
 
@@ -126,6 +132,14 @@ mod tests {
             std::thread::sleep(Duration::from_millis(25));
         }
         assert!(completed);
+    }
+
+    #[test]
+    fn shutdown_prevents_new_work() {
+        let runtime = Runtime::new(Config::default(), String::new(), egui::Context::default());
+        runtime.begin_shutdown();
+        assert!(!runtime.request(Mode::Sync));
+        assert!(!runtime.busy());
     }
 
     #[test]

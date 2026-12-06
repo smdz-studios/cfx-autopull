@@ -50,6 +50,7 @@ pub struct App {
     settings_open: bool,
     runtime: crate::runtime::Runtime,
     minimize_on_launch: bool,
+    exiting: bool,
     opening: Option<Instant>,
     logs: VecDeque<String>,
     health: crate::health::Health,
@@ -83,7 +84,7 @@ impl App {
             saved_config: config.clone(), saved_password: password.clone(),
             config, password, save_at: None, save_blocked: error.is_some(),
             credential_unavailable: credential_error.is_some(), credits_open: false, settings_open: false,
-            runtime, minimize_on_launch, opening: None, logs: VecDeque::new(), health: crate::health::Health::new(), updates: crate::updates::Checker::new(),
+            runtime, minimize_on_launch, exiting: false, opening: None, logs: VecDeque::new(), health: crate::health::Health::new(), updates: crate::updates::Checker::new(),
         };
         if let Some(e) = error {
             app.log(format!("[ERROR] Configuration: {e}. Automatic saving is disabled to protect the existing file. Use Save settings to replace it explicitly."));
@@ -146,6 +147,25 @@ impl App {
 impl eframe::App for App {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.poll();
+        if self.exiting {
+            if self.runtime.busy() {
+                if ctx.input(|i| i.viewport().close_requested()) {
+                    ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+                }
+                ctx.request_repaint_after(Duration::from_millis(250));
+            } else {
+                ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+            }
+            return;
+        }
+        if ctx.input(|i| i.viewport().close_requested()) {
+            ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+            if self.save_at.is_some() { self.save_settings(false); }
+            self.settings_open = false;
+            self.credits_open = false;
+            ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true));
+            return;
+        }
         if self.minimize_on_launch {
             self.minimize_on_launch = false;
             ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true));
@@ -353,7 +373,18 @@ impl eframe::App for App {
                     ui.add_space(10.0);
                     ui.separator();
                     ui.add_space(6.0);
-                    if ui.button(t("Credits")).help(show_tooltips, t("tip.credits")).clicked() { show_credits = true; }
+                    ui.horizontal_wrapped(|ui| {
+                        if ui.button(t("Credits")).help(show_tooltips, t("tip.credits")).clicked() { show_credits = true; }
+                        if ui.button(t("Exit application")).help(show_tooltips, t("tip.exit")).clicked() {
+                            if self.save_at.is_some() { self.save_settings(false); }
+                            if self.save_at.is_none() {
+                                self.runtime.begin_shutdown();
+                                self.exiting = true;
+                                ctx.request_repaint();
+                            }
+                        }
+                    });
+                    ui.small(t("Closing the window minimizes the application."));
                 });
             self.settings_open = open && !show_credits;
             if show_credits { self.credits_open = true; }
@@ -406,7 +437,7 @@ impl eframe::App for App {
                     credit_link(ui, egui::include_image!("../assets/icons/github.svg"), "GitHub", t("GitHub repository"), "https://github.com/smdz-studios/cfx-autopull");
                     ui.add_space(10.0);
                     ui.separator();
-                    ui.small(t("Copyright © 2024–2026 SMDZ Studios. All rights reserved."));
+                    ui.small(t("Copyright © 2024 SMDZ Studios. All rights reserved."));
                     ui.small(t("Proprietary freeware. Not affiliated with Cfx.re or Rockstar Games."));
                     ui.add_space(6.0);
                 });
