@@ -19,7 +19,7 @@ Release history and source commits.
 - Pause Git checks when Windows reports no connection, reuse unchanged commit metadata and skip hidden-window rendering.
 - Use the United States flag for English.
 
-**Commits:** [`1d611ee`](https://github.com/smdz-studios/cfx-autopull/commit/1d611ee24ea74e325920e2c590c8e0e5cb78572b) · [`7440ede`](https://github.com/smdz-studios/cfx-autopull/commit/7440ede1a98afd2a3df12e10c6802ede3d1f247a) · [`35fd278`](https://github.com/smdz-studios/cfx-autopull/commit/35fd278d286e8c1ab7357449aee51c655358d4fa) · [`bd94f11`](https://github.com/smdz-studios/cfx-autopull/commit/bd94f11d2c3d99008e000a9a48780cc1d5df6135)
+**Commits:** [`1d611ee`](https://github.com/smdz-studios/cfx-autopull/commit/1d611ee24ea74e325920e2c590c8e0e5cb78572b) · [`7440ede`](https://github.com/smdz-studios/cfx-autopull/commit/7440ede1a98afd2a3df12e10c6802ede3d1f247a) · [`35fd278`](https://github.com/smdz-studios/cfx-autopull/commit/35fd278d286e8c1ab7357449aee51c655358d4fa) · [`bd94f11`](https://github.com/smdz-studios/cfx-autopull/commit/bd94f11d2c3d99008e000a9a48780cc1d5df6135) · [`c1300c5`](https://github.com/smdz-studios/cfx-autopull/commit/c1300c5bd4fe0133357002c77e7b4211f361f2f8) · [`15b752f`](https://github.com/smdz-studios/cfx-autopull/commit/15b752fc88eb99a57c26eeeb9101a8eb7d521aec)
 
 ## v1.0.1 — RCON console cleanup
 
