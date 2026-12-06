@@ -105,10 +105,11 @@ Keep it in a local server configuration excluded from version control.
 
 5. Leave **Auto deploy** unchecked if you only want to update the Git files.
 6. Repeat for each additional repository if needed.
-7. Settings are saved automatically after editing. **Save settings** can also
+7. Select your preferred language from **Language** in the header. The interface updates immediately and the preference is saved automatically. Technical activity logs remain in English.
+8. Settings are saved automatically after editing. **Save settings** can also
    be used to save immediately.
 
-The endpoint, repositories, interval, theme and Automatic sync switch are
+The endpoint, repositories, interval, theme, language and Automatic sync switch are
 remembered across application restarts. The RCON password is encrypted by
 Windows DPAPI for the current Windows user and stored in the local configuration,
 not as plaintext. It cannot normally be decrypted under another Windows account

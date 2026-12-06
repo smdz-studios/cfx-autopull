@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Add an in-app language selector with automatic preference persistence.
+- Translate the interface into English, Spanish, German, French, Portuguese (Portugal and Brazil), Italian, Dutch, Polish, Turkish and Russian.
+- Keep technical activity messages in English for consistent troubleshooting.
+
 ## 0.1.1 — Developer Preview
 
 - Automatically save repository settings, server endpoint, interval, theme and monitoring state.

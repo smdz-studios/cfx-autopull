@@ -22,6 +22,7 @@ published builds. Live FXServer and interactive UI testing are pending.
 - Skip dirty worktrees, unexpected branches and divergent histories.
 - Optionally send UDP RCON refresh and ensure after an update.
 - Manual deployment retry, local settings, light/dark UI and session logs.
+- In-app language selector with saved preference (11 interface languages in current development source).
 
 ## Requirements
 

@@ -1,4 +1,4 @@
-use crate::{config::{self, Config, Repository, StoredCredential}, credentials, deploy::{self, Event, Mode}};
+use crate::{config::{self, Config, Repository, StoredCredential}, credentials, deploy::{self, Event, Mode}, i18n::Language};
 use eframe::egui;
 use std::{collections::VecDeque, sync::mpsc::{self, Receiver}, time::{Duration, Instant}};
 
@@ -145,6 +145,8 @@ impl eframe::App for App {
 
         let previous_config = self.config.clone();
         let previous_password = self.password.clone();
+        let language = self.config.language;
+        let t = |key: &'static str| language.text(key);
         let busy = self.worker.is_some();
         let mut action = None;
         egui::TopBottomPanel::top("header").show(ctx, |ui| {
@@ -153,21 +155,34 @@ impl eframe::App for App {
                 ui.heading("CFX AutoPull");
                 ui.label(format!("v{}", env!("CARGO_PKG_VERSION")));
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if ui.checkbox(&mut self.config.dark, "Dark mode").changed() {
+                    if ui.checkbox(&mut self.config.dark, t("Dark mode")).changed() {
                         ctx.set_visuals(if self.config.dark { egui::Visuals::dark() } else { egui::Visuals::light() });
                     }
-                    if ui.button("Credits").clicked() { self.credits_open = true; }
+                    if ui.button(t("Credits")).clicked() { self.credits_open = true; }
                     ui.label("SMDZ Studios");
                 });
             });
-            ui.label("Push. Pull. Play. | FiveM & RedM");
+            ui.horizontal_wrapped(|ui| {
+                ui.label("Push. Pull. Play. | FiveM & RedM");
+                ui.separator();
+                ui.label(t("Language"));
+                egui::ComboBox::from_id_salt("app_language")
+                    .selected_text(self.config.language.name())
+                    .show_ui(ui, |ui| {
+                        for option in Language::ALL {
+                            if ui.selectable_value(&mut self.config.language, option, option.name()).changed() {
+                                ctx.request_repaint();
+                            }
+                        }
+                    });
+            });
             ui.add_space(8.0);
         });
 
         egui::TopBottomPanel::bottom("activity").resizable(true).default_height(180.0).show(ctx, |ui| {
             ui.horizontal(|ui| {
-                ui.heading("Activity");
-                if ui.button("Clear").clicked() { self.logs.clear(); }
+                ui.heading(t("Activity"));
+                if ui.button(t("Clear")).clicked() { self.logs.clear(); }
             });
             egui::ScrollArea::vertical().stick_to_bottom(true).show(ui, |ui| {
                 for line in &self.logs { ui.monospace(line); }
@@ -177,55 +192,55 @@ impl eframe::App for App {
         egui::CentralPanel::default().show(ctx, |ui| {
             ui.horizontal(|ui| {
                 let was_automatic = self.config.automatic;
-                ui.checkbox(&mut self.config.automatic, "Automatic sync");
+                ui.checkbox(&mut self.config.automatic, t("Automatic sync"));
                 if !was_automatic && self.config.automatic { self.next = Instant::now(); ctx.request_repaint(); }
-                if ui.add_enabled(!busy, egui::Button::new("Sync now")).clicked() { action = Some(Mode::Sync); }
-                ui.label(if busy { "Working..." } else if self.config.automatic { "Monitoring" } else { "Paused" });
+                if ui.add_enabled(!busy, egui::Button::new(t("Sync now"))).clicked() { action = Some(Mode::Sync); }
+                ui.label(if busy { t("Working...") } else if self.config.automatic { t("Monitoring") } else { t("Paused") });
             });
             ui.separator();
             ui.add_enabled_ui(!busy, |ui| {
-                ui.heading("Development server");
+                ui.heading(t("Development server"));
                 ui.horizontal(|ui| {
-                    ui.label("RCON endpoint");
+                    ui.label(t("RCON endpoint"));
                     if ui.text_edit_singleline(&mut self.config.endpoint).changed() {
                         self.password.clear();
                         self.config.credential = None;
                         self.credential_unavailable = false;
                     }
-                    ui.label("Password");
+                    ui.label(t("Password"));
                     ui.add(egui::TextEdit::singleline(&mut self.password).password(true));
                 });
-                ui.small("Settings are saved automatically. RCON passwords are protected by Windows DPAPI. Use localhost or a private network.");
+                ui.small(t("Settings are saved automatically. RCON passwords are protected by Windows DPAPI. Use localhost or a private network."));
                 ui.horizontal(|ui| {
-                    ui.label("Interval (seconds)");
+                    ui.label(t("Interval (seconds)"));
                     ui.add(egui::DragValue::new(&mut self.config.interval).range(5..=3600));
-                    if ui.button("Save settings").clicked() {
+                    if ui.button(t("Save settings")).clicked() {
                         self.save_settings(true);
                     }
                 });
                 ui.separator();
                 ui.horizontal(|ui| {
-                    ui.heading("Repositories");
-                    if ui.button("+ Add repository").clicked() { self.config.repositories.push(Repository::default()); }
+                    ui.heading(t("Repositories"));
+                    if ui.button(t("+ Add repository")).clicked() { self.config.repositories.push(Repository::default()); }
                 });
                 let mut remove = None;
                 egui::ScrollArea::vertical().show(ui, |ui| {
                     for (i, repo) in self.config.repositories.iter_mut().enumerate() {
                         ui.group(|ui| {
                             ui.horizontal(|ui| {
-                                ui.checkbox(&mut repo.enabled, "Monitor");
-                                ui.checkbox(&mut repo.deploy, "Auto deploy");
-                                if ui.button("Deploy only").clicked() { action = Some(Mode::Restart(i)); }
-                                if ui.button("Remove").clicked() { remove = Some(i); }
+                                ui.checkbox(&mut repo.enabled, t("Monitor"));
+                                ui.checkbox(&mut repo.deploy, t("Auto deploy"));
+                                if ui.button(t("Deploy only")).clicked() { action = Some(Mode::Restart(i)); }
+                                if ui.button(t("Remove")).clicked() { remove = Some(i); }
                             });
                             ui.horizontal(|ui| {
-                                ui.label("Local root");
+                                ui.label(t("Local root"));
                                 ui.add(egui::TextEdit::singleline(&mut repo.path).desired_width(f32::INFINITY));
                             });
                             ui.horizontal(|ui| {
-                                ui.label("Branch");
+                                ui.label(t("Branch"));
                                 ui.text_edit_singleline(&mut repo.branch);
-                                ui.label("Resource");
+                                ui.label(t("Resource"));
                                 ui.text_edit_singleline(&mut repo.resource);
                             });
                         });
@@ -253,7 +268,8 @@ impl eframe::App for App {
         if let Some(mode) = action { self.start(mode, ctx); }
         if self.credits_open {
             let mut open = self.credits_open;
-            egui::Window::new("Credits")
+            egui::Window::new(t("Credits"))
+                .id(egui::Id::new("credits_window"))
                 .open(&mut open)
                 .collapsible(false)
                 .resizable(false)
@@ -263,27 +279,27 @@ impl eframe::App for App {
                     ui.vertical_centered(|ui| {
                         ui.add_space(8.0);
                         ui.heading("CFX AutoPull");
-                        ui.label(format!("Version {}", env!("CARGO_PKG_VERSION")));
+                        ui.label(format!("{} {}", t("Version"), env!("CARGO_PKG_VERSION")));
                         ui.add_space(8.0);
-                        ui.label("Developed and maintained by");
+                        ui.label(t("Developed and maintained by"));
                         ui.heading("SMDZ Studios");
                         ui.label("Push. Pull. Play.");
                     });
                     ui.add_space(12.0);
                     ui.separator();
                     ui.add_space(6.0);
-                    ui.label("Community & support");
-                    ui.hyperlink_to("Join our Discord", "https://discord.gg/6HPcHR4N8m");
+                    ui.label(t("Community & support"));
+                    ui.hyperlink_to(t("Join our Discord"), "https://discord.gg/6HPcHR4N8m");
                     ui.add_space(6.0);
-                    ui.label("FiveM & RedM resources");
-                    ui.hyperlink_to("Visit our official store", "https://smdz-studios.tebex.io/");
+                    ui.label(t("FiveM & RedM resources"));
+                    ui.hyperlink_to(t("Visit our official store"), "https://smdz-studios.tebex.io/");
                     ui.add_space(6.0);
-                    ui.hyperlink_to("Official website", "https://smdzstudios.com/");
-                    ui.hyperlink_to("GitHub repository", "https://github.com/smdz-studios/cfx-autopull");
+                    ui.hyperlink_to(t("Official website"), "https://smdzstudios.com/");
+                    ui.hyperlink_to(t("GitHub repository"), "https://github.com/smdz-studios/cfx-autopull");
                     ui.add_space(10.0);
                     ui.separator();
-                    ui.small("Copyright © 2026 SMDZ Studios. All rights reserved.");
-                    ui.small("Proprietary freeware. Not affiliated with Cfx.re or Rockstar Games.");
+                    ui.small(t("Copyright © 2026 SMDZ Studios. All rights reserved."));
+                    ui.small(t("Proprietary freeware. Not affiliated with Cfx.re or Rockstar Games."));
                     ui.add_space(6.0);
                 });
             self.credits_open = open;

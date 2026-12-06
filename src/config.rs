@@ -1,4 +1,5 @@
 use serde::{Deserialize, Serialize};
+use crate::i18n::Language;
 use std::{fs, path::PathBuf};
 
 #[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -24,13 +25,14 @@ pub struct Config {
     pub endpoint: String,
     pub interval: u64,
     pub dark: bool,
+    pub language: Language,
     pub automatic: bool,
     pub credential: Option<StoredCredential>,
 }
 
 impl Default for Config {
     fn default() -> Self {
-        Self { repositories: Vec::new(), endpoint: "127.0.0.1:30120".into(), interval: 15, dark: false, automatic: false, credential: None }
+        Self { repositories: Vec::new(), endpoint: "127.0.0.1:30120".into(), interval: 15, dark: false, language: Language::default(), automatic: false, credential: None }
     }
 }
 
@@ -78,6 +80,7 @@ mod tests {
         let config: Config = serde_json::from_str(old).unwrap();
         assert_eq!(config.interval, 30);
         assert!(config.dark);
+        assert!(config.language == Language::En);
         assert!(!config.automatic);
         assert!(config.credential.is_none());
         assert_eq!(config.repositories.len(), 1);
@@ -87,6 +90,7 @@ mod tests {
     fn configuration_round_trip() {
         let config = Config {
             automatic: true,
+            language: Language::Es,
             credential: Some(StoredCredential { endpoint: "127.0.0.1:30120".into(), encrypted: vec![1, 2, 3] }),
             ..Config::default()
         };
