@@ -14,5 +14,9 @@ pub fn flag(language: Language) -> egui::ImageSource<'static> {
         Language::Pl => egui::include_image!("../assets/flags/pl.svg"),
         Language::Tr => egui::include_image!("../assets/flags/tr.svg"),
         Language::Ru => egui::include_image!("../assets/flags/ru.svg"),
+        Language::Sv => egui::include_image!("../assets/flags/se.svg"),
+        Language::Da => egui::include_image!("../assets/flags/dk.svg"),
+        Language::Nb => egui::include_image!("../assets/flags/no.svg"),
+        Language::Fi => egui::include_image!("../assets/flags/fi.svg"),
     }
 }
