@@ -10,7 +10,25 @@ Release notes and development history.
 
 ---
 
+## v0.2.1 — Development release
+
+### Interface
+
+- Color activity log tags independently of the message text, with light and dark theme palettes.
+- Show a live RCON status indicator in the Development server header.
+- Translate connection states into all 11 supported interface languages.
+
+### Reliability
+
+- Check RCON authentication with a read-only server variable query, without restarting resources.
+- Invalidate stale connection results when the endpoint or password changes.
+- Add tests for log tag parsing and authenticated UDP health checks.
+
+**Commits:** [`5b8b60d`](https://github.com/smdz-studios/cfx-autopull/commit/5b8b60d90c9a1047f9abf2dd748f3a02df438acf)
+
 ## v0.2.0 — Development release
+
+[Release](https://github.com/smdz-studios/cfx-autopull/releases/tag/v0.2.0)
 
 ### Reliability
 
@@ -24,7 +42,7 @@ Release notes and development history.
 - Restore the complete contribution, security and support policies.
 - Link release history to the relevant Git commits.
 
-**Commits:** [`a4e876f`](https://github.com/smdz-studios/cfx-autopull/commit/a4e876f79062533092186ca651e7a801c1ab1add) · [`b2971c5`](https://github.com/smdz-studios/cfx-autopull/commit/b2971c5b986aea298e32d2284305f49e6d646abf)
+**Commits:** [`a4e876f`](https://github.com/smdz-studios/cfx-autopull/commit/a4e876f79062533092186ca651e7a801c1ab1add) · [`b2971c5`](https://github.com/smdz-studios/cfx-autopull/commit/b2971c5b986aea298e32d2284305f49e6d646abf) · [`d6c31f0`](https://github.com/smdz-studios/cfx-autopull/commit/d6c31f01fba987786501e2ee5655a189cb28cd29) · [`fb215c3`](https://github.com/smdz-studios/cfx-autopull/commit/fb215c3a2a911d9ba4efa1799e19fd960af726d4)
 
 ## v0.1.3 — Developer Preview
 

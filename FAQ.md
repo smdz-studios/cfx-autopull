@@ -104,6 +104,13 @@ Check Monitor, Auto deploy, branch, local root, resource name and the Activity l
 
 </details>
 
+<details>
+<summary><strong>What does the RCON connection indicator mean?</strong></summary>
+
+Green indicates a successful authenticated response, red indicates an unavailable endpoint or rejected request, yellow indicates a pending check and gray means the connection is not configured correctly. Checks run approximately every 30 seconds using a read-only server variable query and do not restart resources.
+
+</details>
+
 ## Settings and updates
 
 <details>

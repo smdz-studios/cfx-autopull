@@ -63,7 +63,8 @@ RCON deployment is optional. No remote file transfer is performed.
 | Persistent settings | Remember repository paths, branches, resources, server endpoint and preferences. |
 | Protected credentials | Store RCON passwords with Windows DPAPI for the current Windows user. |
 | Native interface | Rust desktop application with light and dark themes. |
-| Activity log | Inspect synchronization and deployment results in the app. |
+| Activity log | Inspect synchronization and deployment results with color-coded tags. |
+| RCON health | View the latest authenticated RCON response with a live status indicator. |
 | Community | Access official SMDZ Studios links from the Credits window. |
 
 The v0.1.2 update adds a language selector with automatic preference persistence.

@@ -10,7 +10,7 @@ From download to your first automatic deployment.
 
 ---
 
-This guide covers CFX AutoPull v0.2.0 for development workflows for Windows x64.
+This guide covers CFX AutoPull v0.2.1 for development workflows for Windows x64.
 No installer or Rust development tools are required.
 
 ## Quick navigation
@@ -137,6 +137,19 @@ If Automatic sync was enabled, monitoring resumes when the application opens.
 Disable it before closing if you do not want automatic deployment on the next launch.
 If a configuration file cannot be read, automatic saving is disabled to avoid
 overwriting it; back up the original before using Save settings to replace it.
+
+### RCON connection indicator
+
+The Development server header displays the result of the most recent authenticated RCON check.
+
+| Indicator | Meaning |
+| :--- | :--- |
+| Green | RCON responded successfully. |
+| Red | RCON is unavailable or authentication failed. |
+| Yellow | A check is pending or in progress. |
+| Gray | Endpoint or password is missing or invalid. |
+
+The app checks approximately every 30 seconds when configured, deferring checks during synchronization where possible. It queries `sv_maxclients` without changing its value or restarting resources. These checks may appear in the FXServer console. The green indicator confirms the latest RCON response, not the state of individual resources.
 
 ## 6. Test the first deployment manually
 
