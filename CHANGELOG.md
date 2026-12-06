@@ -17,7 +17,7 @@ Release history and source commits.
 - Organize Settings into General, Appearance, Windows startup, Activity, Updates and Help & about.
 - Localize the tutorial and new settings controls in all 11 supported languages.
 
-**Commits:** [`c2bb4ba`](https://github.com/smdz-studios/cfx-autopull/commit/c2bb4ba76055023c3b8adf13635a368a98215196) · [`edfca65`](https://github.com/smdz-studios/cfx-autopull/commit/edfca654d3a4eb76f0471e075eec7032127adb4b)
+**Commits:** [`c2bb4ba`](https://github.com/smdz-studios/cfx-autopull/commit/c2bb4ba76055023c3b8adf13635a368a98215196) · [`edfca65`](https://github.com/smdz-studios/cfx-autopull/commit/edfca654d3a4eb76f0471e075eec7032127adb4b) · [`a907083`](https://github.com/smdz-studios/cfx-autopull/commit/a9070837b51ba2e7bde4d9d9dfcc91995174e350) · [`cf2b04e`](https://github.com/smdz-studios/cfx-autopull/commit/cf2b04e3e31d9ff775a9f0d806b436cbae709887)
 
 ## v1.1.0 — Desktop experience
 
