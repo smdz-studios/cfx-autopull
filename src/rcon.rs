@@ -47,7 +47,7 @@ mod tests {
     use super::*;
     #[test]
     fn validates_resource_names() {
-        assert!(valid_resource("smdz_police"));
+        assert!(valid_resource("example_resource"));
         for name in ["", "a;quit", "x\nquit", "a b", "../foo"] { assert!(!valid_resource(name)); }
     }
     #[test]
