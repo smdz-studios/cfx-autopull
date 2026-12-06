@@ -1,11 +1,15 @@
-use crate::{config::{self, Config, Repository}, deploy::{self, Event, Mode}};
+use crate::{config::{self, Config, Repository, StoredCredential}, credentials, deploy::{self, Event, Mode}};
 use eframe::egui;
 use std::{collections::VecDeque, sync::mpsc::{self, Receiver}, time::{Duration, Instant}};
 
 pub struct App {
     config: Config,
     password: String,
-    automatic: bool,
+    saved_config: Config,
+    saved_password: String,
+    save_at: Option<Instant>,
+    save_blocked: bool,
+    credential_unavailable: bool,
     credits_open: bool,
     next: Instant,
     worker: Option<Receiver<Event>>,
@@ -19,8 +23,31 @@ impl App {
             Err(error) => (Config::default(), Some(error)),
         };
         cc.egui_ctx.set_visuals(if config.dark { egui::Visuals::dark() } else { egui::Visuals::light() });
-        let mut app = Self { config, password: String::new(), automatic: false, credits_open: false, next: Instant::now(), worker: None, logs: VecDeque::new() };
-        if let Some(e) = error { app.log(format!("[ERROR] Configuration: {e}")); }
+        let mut password = String::new();
+        let mut credential_error = None;
+        if let Some(secret) = &config.credential {
+            if secret.endpoint == config.endpoint {
+                match credentials::unprotect(&secret.encrypted) {
+                    Ok(value) => password = value,
+                    Err(e) => credential_error = Some(e),
+                }
+            } else {
+                credential_error = Some("Saved credential does not match server endpoint".into());
+            }
+        }
+        let mut app = Self {
+            saved_config: config.clone(), saved_password: password.clone(),
+            config, password, save_at: None, save_blocked: error.is_some(),
+            credential_unavailable: credential_error.is_some(), credits_open: false,
+            next: Instant::now() + Duration::from_secs(2), worker: None, logs: VecDeque::new(),
+        };
+        if let Some(e) = error {
+            app.log(format!("[ERROR] Configuration: {e}. Automatic saving is disabled to protect the existing file. Use Save settings to replace it explicitly."));
+        }
+        if let Some(e) = credential_error {
+            app.config.automatic = false;
+            app.log(format!("[WARN] {e}. Enter the password again; monitoring is paused."));
+        }
         app.log("[INFO] Ready. Add local repositories to begin.".into());
         app
     }
@@ -28,6 +55,42 @@ impl App {
     fn log(&mut self, message: String) {
         if self.logs.len() >= 500 { self.logs.pop_front(); }
         self.logs.push_back(message);
+    }
+
+    fn save_settings(&mut self, explicit: bool) {
+        if self.save_blocked && !explicit { return; }
+        let mut config = self.config.clone();
+        let credential_changed = self.password != self.saved_password
+            || config.endpoint != self.saved_config.endpoint;
+        if credential_changed || (explicit && self.credential_unavailable) {
+            config.credential = if self.password.is_empty() {
+                None
+            } else {
+                match credentials::protect(&self.password) {
+                    Ok(encrypted) => Some(StoredCredential { endpoint: config.endpoint.clone(), encrypted }),
+                    Err(e) => {
+                        self.log(format!("[ERROR] Credential not saved: {e}"));
+                        self.save_at = Some(Instant::now() + Duration::from_secs(5));
+                        return;
+                    }
+                }
+            };
+        }
+        match config::save(&config) {
+            Ok(()) => {
+                self.config = config.clone();
+                self.saved_config = config;
+                self.saved_password.clone_from(&self.password);
+                if credential_changed || explicit { self.credential_unavailable = false; }
+                self.save_blocked = false;
+                self.save_at = None;
+                if explicit { self.log("[OK] Settings saved".into()); }
+            }
+            Err(e) => {
+                self.log(format!("[ERROR] Save failed: {e}"));
+                self.save_at = Some(Instant::now() + Duration::from_secs(5));
+            }
+        }
     }
 
     fn start(&mut self, mode: Mode, ctx: &egui::Context) {
@@ -74,12 +137,14 @@ impl App {
 impl eframe::App for App {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.poll();
-        if self.automatic && self.worker.is_none() && Instant::now() >= self.next {
+        if self.config.automatic && self.worker.is_none() && Instant::now() >= self.next {
             self.start(Mode::Sync, ctx);
         }
         if self.worker.is_some() { ctx.request_repaint_after(Duration::from_millis(250)); }
-        else if self.automatic { ctx.request_repaint_after(self.next.saturating_duration_since(Instant::now())); }
+        else if self.config.automatic { ctx.request_repaint_after(self.next.saturating_duration_since(Instant::now())); }
 
+        let previous_config = self.config.clone();
+        let previous_password = self.password.clone();
         let busy = self.worker.is_some();
         let mut action = None;
         egui::TopBottomPanel::top("header").show(ctx, |ui| {
@@ -111,30 +176,31 @@ impl eframe::App for App {
 
         egui::CentralPanel::default().show(ctx, |ui| {
             ui.horizontal(|ui| {
-                let was_automatic = self.automatic;
-                ui.checkbox(&mut self.automatic, "Automatic sync");
-                if !was_automatic && self.automatic { self.next = Instant::now(); ctx.request_repaint(); }
+                let was_automatic = self.config.automatic;
+                ui.checkbox(&mut self.config.automatic, "Automatic sync");
+                if !was_automatic && self.config.automatic { self.next = Instant::now(); ctx.request_repaint(); }
                 if ui.add_enabled(!busy, egui::Button::new("Sync now")).clicked() { action = Some(Mode::Sync); }
-                ui.label(if busy { "Working..." } else if self.automatic { "Monitoring" } else { "Paused" });
+                ui.label(if busy { "Working..." } else if self.config.automatic { "Monitoring" } else { "Paused" });
             });
             ui.separator();
             ui.add_enabled_ui(!busy, |ui| {
                 ui.heading("Development server");
                 ui.horizontal(|ui| {
                     ui.label("RCON endpoint");
-                    ui.text_edit_singleline(&mut self.config.endpoint);
+                    if ui.text_edit_singleline(&mut self.config.endpoint).changed() {
+                        self.password.clear();
+                        self.config.credential = None;
+                        self.credential_unavailable = false;
+                    }
                     ui.label("Password");
                     ui.add(egui::TextEdit::singleline(&mut self.password).password(true));
                 });
-                ui.small("Password is session-only. RCON is unencrypted; use localhost or a private network.");
+                ui.small("Settings are saved automatically. RCON passwords are protected by Windows DPAPI. Use localhost or a private network.");
                 ui.horizontal(|ui| {
                     ui.label("Interval (seconds)");
                     ui.add(egui::DragValue::new(&mut self.config.interval).range(5..=3600));
                     if ui.button("Save settings").clicked() {
-                        match config::save(&self.config) {
-                            Ok(()) => self.log("[OK] Settings saved".into()),
-                            Err(e) => self.log(format!("[ERROR] Save failed: {e}")),
-                        }
+                        self.save_settings(true);
                     }
                 });
                 ui.separator();
@@ -172,6 +238,18 @@ impl eframe::App for App {
                 }
             });
         });
+        if self.config != previous_config || self.password != previous_password {
+            if !self.save_blocked {
+                self.save_at = Some(Instant::now() + Duration::from_millis(500));
+            }
+        }
+        if let Some(deadline) = self.save_at {
+            if Instant::now() >= deadline || ctx.input(|i| i.viewport().close_requested()) {
+                self.save_settings(false);
+            } else {
+                ctx.request_repaint_after(deadline.saturating_duration_since(Instant::now()));
+            }
+        }
         if let Some(mode) = action { self.start(mode, ctx); }
         if self.credits_open {
             let mut open = self.credits_open;

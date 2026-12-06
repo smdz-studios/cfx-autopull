@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 use std::{fs, path::PathBuf};
 
-#[derive(Clone, Serialize, Deserialize)]
+#[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Repository {
     pub path: String,
@@ -17,19 +17,27 @@ impl Default for Repository {
     }
 }
 
-#[derive(Clone, Serialize, Deserialize)]
+#[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Config {
     pub repositories: Vec<Repository>,
     pub endpoint: String,
     pub interval: u64,
     pub dark: bool,
+    pub automatic: bool,
+    pub credential: Option<StoredCredential>,
 }
 
 impl Default for Config {
     fn default() -> Self {
-        Self { repositories: Vec::new(), endpoint: "127.0.0.1:30120".into(), interval: 15, dark: false }
+        Self { repositories: Vec::new(), endpoint: "127.0.0.1:30120".into(), interval: 15, dark: false, automatic: false, credential: None }
     }
+}
+
+#[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct StoredCredential {
+    pub endpoint: String,
+    pub encrypted: Vec<u8>,
 }
 
 fn path() -> Result<PathBuf, String> {
@@ -52,6 +60,37 @@ pub fn save(config: &Config) -> Result<(), String> {
     fs::create_dir_all(path.parent().ok_or("Invalid configuration path")?).map_err(|e| e.to_string())?;
     let data = serde_json::to_vec_pretty(config).map_err(|e| e.to_string())?;
     let temp = path.with_extension("tmp");
-    fs::write(&temp, data).map_err(|e| e.to_string())?;
+    {
+        use std::io::Write;
+        let mut file = fs::File::create(&temp).map_err(|e| e.to_string())?;
+        file.write_all(&data).map_err(|e| e.to_string())?;
+        file.sync_all().map_err(|e| e.to_string())?;
+    }
     fs::rename(temp, path).map_err(|e| e.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn old_config_migrates_with_safe_defaults() {
+        let old = r#"{"endpoint":"127.0.0.1:30120","interval":30,"dark":true,"repositories":[{"path":"C:/test","branch":"main","resource":"example_resource","enabled":true,"deploy":false}]}"#;
+        let config: Config = serde_json::from_str(old).unwrap();
+        assert_eq!(config.interval, 30);
+        assert!(config.dark);
+        assert!(!config.automatic);
+        assert!(config.credential.is_none());
+        assert_eq!(config.repositories.len(), 1);
+    }
+
+    #[test]
+    fn configuration_round_trip() {
+        let config = Config {
+            automatic: true,
+            credential: Some(StoredCredential { endpoint: "127.0.0.1:30120".into(), encrypted: vec![1, 2, 3] }),
+            ..Config::default()
+        };
+        let decoded: Config = serde_json::from_slice(&serde_json::to_vec(&config).unwrap()).unwrap();
+        assert!(decoded == config);
+    }
 }
