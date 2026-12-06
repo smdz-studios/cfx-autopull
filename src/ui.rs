@@ -242,9 +242,9 @@ impl eframe::App for App {
                             crate::health::Status::Connected => egui::Color32::from_rgb(34, 197, 94),
                             crate::health::Status::Disconnected | crate::health::Status::InvalidConfiguration | crate::health::Status::AuthenticationRejected | crate::health::Status::ServerDisabled => egui::Color32::from_rgb(239, 68, 68),
                             crate::health::Status::Checking => egui::Color32::from_rgb(234, 179, 8),
-                            crate::health::Status::Unconfigured => ui.visuals().weak_text_color(),
+                            crate::health::Status::Unconfigured | crate::health::Status::Unverified => ui.visuals().weak_text_color(),
                         };
-                        ui.label(t(status.label())).help(show_tooltips, t(self.health.detail.unwrap_or("RCON checked every 30 seconds")));
+                        ui.label(t(status.label())).help(show_tooltips, t(self.health.detail.unwrap_or("RCON status shows the last test. Use Test RCON to check again.")));
                         let (rect, _) = ui.allocate_exact_size(egui::vec2(12.0, 12.0), egui::Sense::hover());
                         ui.painter().circle_filled(rect.center(), 4.0, color);
                     });
@@ -258,7 +258,7 @@ impl eframe::App for App {
                     }
                     ui.label(t("Password")).help(show_tooltips, t("tip.password"));
                     ui.add(egui::TextEdit::singleline(&mut self.password).password(true)).help(show_tooltips, t("tip.password"));
-                    if ui.button(t("Test RCON")).help(show_tooltips, t("tip.test")).clicked() {
+                    if ui.add_enabled(!busy && self.health.status != crate::health::Status::Checking, egui::Button::new(t("Test RCON"))).help(show_tooltips, t("tip.test")).clicked() {
                         self.health.retry(&self.config.endpoint, &self.password);
                         ctx.request_repaint();
                     }

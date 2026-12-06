@@ -78,7 +78,7 @@ Under **Development server**:
 | Password | Your RCON password | Same password as the FXServer startup argument. |
 | Interval (seconds) | `15` | Delay between completed checks (5–3600 seconds). |
 
-Use `127.0.0.1` when FXServer runs on the same machine. If RCON is configured, click **Test RCON** and wait for the connection indicator to turn green. Enter the password without surrounding quotation marks.
+Use `127.0.0.1` when FXServer runs on the same machine. If RCON is configured, click **Test RCON** and wait for the connection indicator to turn green. Enter the password without surrounding quotation marks. The indicator reflects the last RCON test; there is no periodic RCON polling.
 
 Click **+ Add repository**:
 

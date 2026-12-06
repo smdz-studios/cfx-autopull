@@ -10,6 +10,13 @@ Release history and source commits.
 
 ---
 
+## v1.0.1 — RCON console cleanup
+
+- Remove periodic RCON queries to prevent repeated FXServer console messages.
+- Test once at startup with valid credentials, or manually using Test RCON.
+- Reset the connection indicator when credentials change and show the last verified result.
+- Preserve change-only automatic deployment.
+
 ## v1.0.0 — Initial release
 
 - Native Rust portable application for Windows x64, designed for FiveM and RedM development.

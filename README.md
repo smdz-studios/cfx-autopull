@@ -41,7 +41,7 @@ GitHub Desktop does not need to remain open. No resource restart is triggered by
 | Safe updates | Fast-forward only; preserve local edits and avoid divergent merges. |
 | RCON deployment | Reload the affected resource only after tracked files change. |
 | Version checker | Check official releases and notify when a newer portable build is available. |
-| Connection status | See the latest authenticated RCON check. |
+| Connection status | See the last authenticated RCON test without periodic console spam. |
 | Windows startup | Launch at sign-in and optionally start minimized. |
 | Background monitoring | Closing the window minimizes the app to the taskbar without stopping automatic synchronization. |
 | Persistent settings | Remember repositories, server settings and preferences; protect saved passwords with Windows DPAPI. |

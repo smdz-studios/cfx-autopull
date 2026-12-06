@@ -64,9 +64,9 @@ Check Monitor, Auto deploy, branch, resource name and the activity log. If anoth
 | Green | Authenticated RCON response received. |
 | Red | Invalid settings, unavailable server, rejected password or RCON disabled. |
 | Yellow | Check pending or in progress. |
-| Gray | Missing address or password. |
+| Gray | Missing address or password, or not yet tested. |
 
-Use **Test RCON** for an immediate check. The password must match the FXServer startup configuration without the surrounding quotation marks. Checks use a read-only server variable query approximately every 30 seconds while the app is visible. They do not restart resources, but may appear in FXServer logs.
+Use **Test RCON** for an immediate check. The password must match the FXServer startup configuration without the surrounding quotation marks. A read-only RCON test runs once when opening the configured application and on manual request only. Editing credentials resets the status until you test again. The indicator shows the last test, not a continuous connection. Periodic Git checks send no RCON commands unless a deployment is needed.
 
 </details>
 
