@@ -78,7 +78,8 @@ impl Tutorial {
         }
 
         let mut action = None;
-        let t = |key| language.text(key);
+        let current_language = *language;
+        let t = |key| current_language.text(key);
         let modal = egui::Modal::new(id).area(area).backdrop_color(egui::Color32::TRANSPARENT)
             .frame(egui::Frame::popup(&ctx.style()).inner_margin(egui::Margin::same(16)))
             .show(ctx, |ui| {
@@ -97,7 +98,7 @@ impl Tutorial {
                 ui.add_space(10.0);
                 if self.step == 0 {
                     let mut selected = *language;
-                    egui::ComboBox::from_id_salt("tour_language").selected_text(language.name()).show_ui(ui, |ui| {
+                    egui::ComboBox::from_id_salt("tour_language").selected_text(current_language.name()).show_ui(ui, |ui| {
                         for option in Language::ALL {
                             ui.horizontal(|ui| {
                                 ui.add(egui::Image::new(crate::icons::flag(option)).fit_to_exact_size(egui::vec2(24.0, 16.0)));

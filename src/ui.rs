@@ -478,82 +478,135 @@ impl eframe::App for App {
         if self.settings_open {
             let mut open = self.settings_open;
             let mut show_credits = false;
+            let mut repeat_tutorial = false;
+            let mut exit = false;
+            let pages = ["General", "Appearance", "Windows startup", "Updates", "Help & about"];
             egui::Window::new(t("Settings"))
                 .id(egui::Id::new("settings_window"))
                 .open(&mut open)
                 .collapsible(false)
                 .resizable(false)
-                .default_width(340.0)
-                .anchor(egui::Align2::RIGHT_TOP, egui::vec2(-16.0, 58.0))
+                .default_width(620.0)
+                .anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO)
                 .show(ctx, |ui| {
-                    ui.set_min_width(300.0);
-                    ui.heading(t("Windows startup"));
-                    let mut launch = self.config.start_with_windows;
-                    if ui.add_enabled(!self.save_blocked, egui::Checkbox::new(&mut launch, t("Start with Windows"))).help(show_tooltips, t("tip.startup")).disabled_help(show_tooltips, t("tip.startup")).changed() {
-                        match crate::startup::set_enabled(launch) {
-                            Ok(()) => {
-                                self.config.start_with_windows = launch;
-                                if !launch { self.config.start_minimized = false; }
-                            }
-                            Err(e) => self.log(format!("[ERROR] Windows startup: {e}")),
-                        }
-                    }
-                    ui.add_enabled_ui(self.config.start_with_windows && !self.save_blocked, |ui| {
-                        ui.checkbox(&mut self.config.start_minimized, t("Start minimized")).help(show_tooltips, t("tip.minimize")).disabled_help(show_tooltips, t("tip.minimize"));
-                        ui.small(t("Automatic sync continues when minimized if enabled."));
-                    });
-                    ui.add_space(10.0);
-                    ui.separator();
-                    ui.add_space(6.0);
-                    ui.heading(t("Appearance"));
-                    if ui.checkbox(&mut self.config.show_tooltips, t("Show tooltips")).help(show_tooltips, t("tip.tooltips")).changed() {
-                        ctx.request_repaint();
-                    }
-                    ui.checkbox(&mut self.config.check_updates, t("Check for updates automatically")).help(show_tooltips, t("tip.updates"));
-                    if ui.checkbox(&mut self.config.dark, t("Dark mode")).help(show_tooltips, t("tip.theme")).changed() {
-                        ctx.set_visuals(if self.config.dark { egui::Visuals::dark() } else { egui::Visuals::light() });
-                    }
-                    ui.add_space(10.0);
-                    ui.separator();
-                    ui.add_space(6.0);
-                    ui.heading(t("Language"));
-                    ui.small(t("Choose your preferred language"));
-                    ui.add_space(6.0);
-                    egui::ScrollArea::vertical().id_salt("settings_languages").max_height(280.0).show(ui, |ui| {
-                        for option in Language::ALL {
-                            ui.horizontal(|ui| {
-                                let selected = self.config.language == option;
-                                let flag = egui::Image::new(crate::icons::flag(option))
-                                    .fit_to_exact_size(egui::vec2(24.0, 16.0))
-                                    .sense(egui::Sense::click());
-                                let flag_clicked = ui.add(flag).help(show_tooltips, t("tip.language")).clicked();
-                                let clicked = ui.selectable_label(selected, option.name()).help(show_tooltips, t("tip.language")).clicked();
-                                if flag_clicked || clicked {
-                                    self.config.language = option;
-                                    ctx.request_repaint();
-                                }
-                            });
-                            ui.add_space(3.0);
-                        }
-                    });
-                    ui.add_space(10.0);
-                    ui.separator();
-                    ui.add_space(6.0);
+                    ui.set_width((ctx.screen_rect().width() - 70.0).clamp(380.0, 620.0));
                     ui.horizontal_wrapped(|ui| {
-                        if ui.button(t("Credits")).help(show_tooltips, t("tip.credits")).clicked() { show_credits = true; }
-                        if ui.button(t("Exit application")).help(show_tooltips, t("tip.exit")).clicked() {
-                            if self.save_at.is_some() { self.save_settings(false); }
-                            if self.save_at.is_none() {
-                                self.runtime.begin_shutdown();
-                                self.exiting = true;
-                                ctx.request_repaint();
-                            }
+                        for (index, key) in pages.iter().enumerate() {
+                            ui.selectable_value(&mut self.settings_page, index, t(key));
                         }
                     });
-                    ui.small(t("Closing the window hides the application in the notification area."));
+                    ui.separator();
+                    egui::ScrollArea::vertical().id_salt("settings_content").max_height((ctx.screen_rect().height() - 145.0).max(220.0)).show(ui, |ui| {
+                        ui.set_min_width(ui.available_width());
+                        ui.add_space(8.0);
+                        ui.heading(t(pages[self.settings_page.min(pages.len() - 1)]));
+                        ui.add_space(8.0);
+                        match self.settings_page {
+                            0 => {
+                                ui.strong(t("Language"));
+                                ui.small(t("Choose your preferred language"));
+                                ui.horizontal(|ui| {
+                                    ui.add(egui::Image::new(crate::icons::flag(self.config.language)).fit_to_exact_size(egui::vec2(24.0, 16.0)));
+                                    egui::ComboBox::from_id_salt("settings_language").selected_text(self.config.language.name()).show_ui(ui, |ui| {
+                                        for option in Language::ALL {
+                                            ui.horizontal(|ui| {
+                                                ui.add(egui::Image::new(crate::icons::flag(option)).fit_to_exact_size(egui::vec2(24.0, 16.0)));
+                                                ui.selectable_value(&mut self.config.language, option, option.name());
+                                            });
+                                        }
+                                    }).response.help(show_tooltips, t("tip.language"));
+                                });
+                                ui.add_space(12.0);
+                                ui.separator();
+                                ui.checkbox(&mut self.config.show_tooltips, t("Show tooltips")).help(show_tooltips, t("tip.tooltips"));
+                                ui.small(t("tip.tooltips"));
+                            },
+                            1 => {
+                                if ui.checkbox(&mut self.config.dark, t("Dark mode")).help(show_tooltips, t("tip.theme")).changed() {
+                                    ctx.set_visuals(if self.config.dark { egui::Visuals::dark() } else { egui::Visuals::light() });
+                                }
+                                ui.small(t("tip.theme"));
+                                ui.add_space(10.0);
+                                ui.separator();
+                                ui.checkbox(&mut self.config.quiet_logs, t("Hide idle logs")).help(show_tooltips, t("Skip routine automatic checks in the activity log"));
+                                ui.small(t("Skip routine automatic checks in the activity log"));
+                            },
+                            2 => {
+                                let mut launch = self.config.start_with_windows;
+                                if ui.add_enabled(!self.save_blocked, egui::Checkbox::new(&mut launch, t("Start with Windows"))).help(show_tooltips, t("tip.startup")).disabled_help(show_tooltips, t("tip.startup")).changed() {
+                                    match crate::startup::set_enabled(launch) {
+                                        Ok(()) => {
+                                            self.config.start_with_windows = launch;
+                                            if !launch { self.config.start_minimized = false; }
+                                        }
+                                        Err(e) => self.log(format!("[ERROR] Windows startup: {e}")),
+                                    }
+                                }
+                                ui.small(t("tip.startup"));
+                                ui.add_space(8.0);
+                                ui.add_enabled_ui(self.config.start_with_windows && !self.save_blocked, |ui| {
+                                    ui.checkbox(&mut self.config.start_minimized, t("Start minimized")).help(show_tooltips, t("tip.minimize")).disabled_help(show_tooltips, t("tip.minimize"));
+                                    ui.small(t("Automatic sync continues when minimized if enabled."));
+                                });
+                                ui.add_space(10.0);
+                                ui.separator();
+                                ui.small(t("Closing the window hides the application in the notification area."));
+                            },
+                            3 => {
+                                ui.label(format!("{} {}", t("Version"), env!("CARGO_PKG_VERSION")));
+                                ui.checkbox(&mut self.config.check_updates, t("Check for updates automatically")).help(show_tooltips, t("tip.updates"));
+                                ui.small(t("tip.updates"));
+                                ui.add_space(10.0);
+                                ui.horizontal_wrapped(|ui| {
+                                    if ui.add_enabled(!matches!(&self.updates.status, crate::updates::Status::Checking), egui::Button::new(t("Check for updates"))).help(show_tooltips, t("tip.update_now")).clicked() { self.updates.check(ctx); }
+                                    match &self.updates.status {
+                                        crate::updates::Status::Idle => {},
+                                        crate::updates::Status::Checking => { ui.label(t("Checking for updates")); },
+                                        crate::updates::Status::Current => { ui.label(t("No update available")); },
+                                        crate::updates::Status::Available(version) => { ui.hyperlink_to(format!("{} v{}", t("Update available"), version), crate::updates::RELEASE_PAGE); },
+                                        crate::updates::Status::Failed => { ui.colored_label(ui.visuals().warn_fg_color, t("Could not check for updates")); },
+                                    }
+                                });
+                            },
+                            _ => {
+                                ui.strong(t("Guided tutorial"));
+                                ui.small(t("tour.replay"));
+                                if ui.button(t("Repeat tutorial")).help(show_tooltips, t("tour.replay")).clicked() { repeat_tutorial = true; }
+                                ui.add_space(12.0);
+                                ui.separator();
+                                ui.strong("CFX AutoPull");
+                                ui.small(format!("v{} · SMDZ Studios", env!("CARGO_PKG_VERSION")));
+                                ui.hyperlink_to(t("Installation guide"), "https://github.com/smdz-studios/cfx-autopull/blob/main/INSTALL.md");
+                                ui.hyperlink_to("FAQ", "https://github.com/smdz-studios/cfx-autopull/blob/main/FAQ.md");
+                                if ui.button(t("Credits")).help(show_tooltips, t("tip.credits")).clicked() { show_credits = true; }
+                            },
+                        }
+                        ui.add_space(10.0);
+                    });
+                    ui.separator();
+                    ui.horizontal_wrapped(|ui| {
+                        if ui.button(t("Exit application")).help(show_tooltips, t("tip.exit")).clicked() { exit = true; }
+                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            ui.small(t("Preferences are saved automatically."));
+                        });
+                    });
                 });
-            self.settings_open = open && !show_credits;
+            self.settings_open = open && !show_credits && !repeat_tutorial;
             if show_credits { self.credits_open = true; }
+            if repeat_tutorial {
+                self.discovery_open = false;
+                self.credits_open = false;
+                self.tutorial = Some(crate::tutorial::Tutorial::new());
+                ctx.request_repaint();
+            }
+            if exit {
+                if self.config != self.saved_config || self.password != self.saved_password { self.save_settings(false); }
+                if self.save_at.is_none() {
+                    self.runtime.begin_shutdown();
+                    self.exiting = true;
+                    ctx.request_repaint();
+                }
+            }
         }
         if self.credits_open {
             let mut open = self.credits_open;
@@ -577,23 +630,6 @@ impl eframe::App for App {
                     ui.add_space(12.0);
                     ui.separator();
                     ui.add_space(6.0);
-                    ui.horizontal_wrapped(|ui| {
-                        if ui.add_enabled(!matches!(&self.updates.status, crate::updates::Status::Checking), egui::Button::new(t("Check for updates"))).help(show_tooltips, t("tip.update_now")).clicked() {
-                            self.updates.check(ctx);
-                        }
-                        match &self.updates.status {
-                            crate::updates::Status::Idle => {},
-                            crate::updates::Status::Checking => { ui.label(t("Checking for updates")); },
-                            crate::updates::Status::Current => { ui.label(t("No update available")); },
-                            crate::updates::Status::Available(version) => {
-                                ui.hyperlink_to(format!("{} v{}", t("Update available"), version), crate::updates::RELEASE_PAGE);
-                            },
-                            crate::updates::Status::Failed => { ui.colored_label(ui.visuals().warn_fg_color, t("Could not check for updates")); },
-                        }
-                    });
-                    ui.add_space(8.0);
-                    ui.separator();
-                    ui.add_space(8.0);
                     credit_link(ui, egui::include_image!("../assets/icons/discord.svg"), "Discord", t("Community & support"), "https://discord.gg/6HPcHR4N8m");
                     ui.add_space(5.0);
                     credit_link(ui, egui::include_image!("../assets/icons/store.svg"), "Tebex", t("FiveM & RedM resources"), "https://smdz-studios.tebex.io/");
