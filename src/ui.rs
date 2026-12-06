@@ -346,10 +346,18 @@ impl eframe::App for App {
 
         targets[5] = Some(activity_panel.response.rect);
         egui::CentralPanel::default().show(ctx, |ui| {
-            let sync_row = ui.horizontal(|ui| {
+            let sync_row = ui.horizontal_wrapped(|ui| {
                 ui.checkbox(&mut self.config.automatic, t("Automatic sync")).help(show_tooltips, t("tip.automatic"));
                 if ui.add_enabled(!busy, egui::Button::new(t("Sync now"))).help(show_tooltips, t("tip.sync")).disabled_help(show_tooltips, t("tip.sync")).clicked() { action = Some(Mode::Sync); }
                 ui.label(if busy { t("Working...") } else if self.config.automatic && self.runtime.offline() { t("Waiting for network") } else if self.config.automatic { t("Monitoring") } else { t("Paused") });
+                ui.separator();
+                ui.add_enabled_ui(!busy, |ui| {
+                    ui.label(t("Interval (seconds)")).help(show_tooltips, t("tip.interval"));
+                    ui.add(egui::DragValue::new(&mut self.config.interval).range(5..=3600)).help(show_tooltips, t("tip.interval"));
+                    if ui.button(t("Save settings")).help(show_tooltips, t("tip.save")).clicked() {
+                        self.save_settings(true);
+                    }
+                });
             });
             targets[4] = Some(sync_row.response.rect);
             ui.add_space(4.0);
@@ -405,13 +413,7 @@ impl eframe::App for App {
                     ui.colored_label(ui.visuals().warn_fg_color, t(detail));
                 }
                 ui.small(t("Settings are saved automatically. RCON passwords are protected by Windows DPAPI. Use localhost or a private network."));
-                ui.horizontal(|ui| {
-                    ui.label(t("Interval (seconds)")).help(show_tooltips, t("tip.interval"));
-                    ui.add(egui::DragValue::new(&mut self.config.interval).range(5..=3600)).help(show_tooltips, t("tip.interval"));
-                    if ui.button(t("Save settings")).help(show_tooltips, t("tip.save")).clicked() {
-                        self.save_settings(true);
-                    }
-                });
+
                 });
                 targets[1] = Some(server_group.response.rect);
                 ui.separator();
