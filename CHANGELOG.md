@@ -29,6 +29,8 @@ Release history and source commits.
 
 ## Unreleased
 
+- Document the verified txAdmin RCON startup method and explain how local Git clones supply the remote URL. ([`53928f1`](https://github.com/smdz-studios/cfx-autopull/commit/53928f17e0c559490c994c258a3bb75f328113ff))
+
 - Simplify the product overview, installation guide, FAQ and support policies; consolidate repeated information. ([`5c5ccd8`](https://github.com/smdz-studios/cfx-autopull/commit/5c5ccd82f56e495be3a57547822f17e4e8afbf59))
 
 ## v0.2.2 — Development release
