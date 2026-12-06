@@ -2,9 +2,9 @@
 
 # Security policy
 
-Safe usage and responsible vulnerability disclosure.
+Secure configuration and vulnerability reporting.
 
-[Home](README.md) · [Installation](INSTALL.md) · [FAQ](FAQ.md) · [Changelog](CHANGELOG.md) · [Support](SUPPORT.md) · [Security](SECURITY.md)
+[Home](README.md) · [Installation](INSTALL.md) · [Support](SUPPORT.md)
 
 </div>
 
@@ -12,39 +12,31 @@ Safe usage and responsible vulnerability disclosure.
 
 ## Supported versions
 
-Security fixes are intended for the newest supported published version. Older versions are not guaranteed to receive backported fixes. Check [Releases](https://github.com/smdz-studios/cfx-autopull/releases) before reporting.
+Security fixes target the newest supported [published version](https://github.com/smdz-studios/cfx-autopull/releases/latest). Backports to older versions are not guaranteed.
 
 ## Report a vulnerability
 
-[Report a vulnerability privately](https://github.com/smdz-studios/cfx-autopull/security/advisories/new)
+[Submit a private vulnerability report](https://github.com/smdz-studios/cfx-autopull/security/advisories/new)
 
-Include the affected version, environment, security impact, minimal reproduction steps and sanitized logs. Do not publish exploit details, credentials or sensitive server information in Issues or Discord channels. If private GitHub reporting is unavailable, contact SMDZ Studios through its official support channels to arrange a private report.
+Include the affected version, environment, security impact and minimal reproduction steps with sanitized logs. Do not disclose exploit details or credentials publicly. If private GitHub reporting is unavailable, contact SMDZ Studios through [support](SUPPORT.md) to arrange private reporting.
 
-## Secure configuration
+## Safe configuration
 
 | Area | Recommendation |
 | :--- | :--- |
-| RCON | Use a strong, unique password. Restrict UDP access to localhost or a trusted private network/VPN. |
-| Credentials | Never commit passwords or tokens. Windows DPAPI protects saved RCON credentials under the current Windows user. |
-| Git | Monitor trusted repositories and branches; configure authentication securely. |
-| Deployment | Test updates on a development server. Avoid concurrent Git operations on monitored folders. |
-| Downloads | Use official GitHub Releases and verify SHA-256 checksums. |
+| RCON | Use a unique password and restrict UDP access to localhost or a trusted private network/VPN. |
+| Credentials | Never commit passwords or tokens. Saved RCON passwords use Windows DPAPI under the current user account. |
+| Git | Monitor trusted repositories and branches; use secure authentication. |
+| Deployment | Use development servers and avoid concurrent Git operations. |
+| Downloads | Verify the SHA-256 checksum against the official release. |
 
 > [!WARNING]
-> RCON traffic is unencrypted. DPAPI protects saved credentials at rest, not in transit. A checksum is not a digital code signature.
+> RCON traffic is unencrypted. DPAPI protects stored credentials, not network traffic. A checksum is not a digital code signature.
 
 ## Responsible disclosure
 
-Only test systems and repositories you own or have explicit permission to test. Avoid accessing third-party data or disrupting services. Allow maintainers an opportunity to investigate before publishing technical details.
-
-No monetary bounty or fixed response time is promised.
+Only test systems you own or have explicit permission to test. Avoid disrupting services or accessing third-party data. Give maintainers an opportunity to investigate before publishing technical details. No bounty or fixed response time is promised.
 
 ---
 
-<div align="center">
-
-**SMDZ Studios** · [Website](https://smdzstudios.com/) · [Discord](https://discord.gg/6HPcHR4N8m) · [Store](https://smdz-studios.tebex.io/)
-
-<sub>Copyright © 2026 SMDZ Studios. All rights reserved.</sub>
-
-</div>
+[Back to CFX AutoPull](README.md)

@@ -2,9 +2,9 @@
 
 # Changelog
 
-Release notes and development history.
+Release history and source commits.
 
-[Home](README.md) · [Installation](INSTALL.md) · [FAQ](FAQ.md) · [Changelog](CHANGELOG.md) · [Support](SUPPORT.md) · [Security](SECURITY.md)
+[Home](README.md) · [Releases](https://github.com/smdz-studios/cfx-autopull/releases)
 
 </div>
 
@@ -12,22 +12,19 @@ Release notes and development history.
 
 ## v0.2.2 — Development release
 
-### Interface
 - Expand the activity console to the full panel width with a non-overlay scrollbar and wrapped messages.
 - Remove the studio label from the main header and retain attribution in Credits.
 - Update the slogan to **Push, Pull, Test.** and add a brief opening transition.
 
-### Windows and performance
 - Add persistent Start with Windows and dependent Start minimized options.
 - Keep automatic monitoring independent of GUI rendering, including when minimized.
 - Prevent duplicate application instances and cap queued activity messages.
 
-### Deployment
 - Run refresh and ensure only after an update changes the tracked file tree.
 - Replace unconditional deployment with per-resource synchronization.
 - Add tests for unchanged trees and unattended scheduling.
 
-**Commits:** [`367e484`](https://github.com/smdz-studios/cfx-autopull/commit/367e484cf846ea042fa9d4cf8e7dc9145ceecf20) · [`c76bf64`](https://github.com/smdz-studios/cfx-autopull/commit/c76bf642abd87a2177da24eafe86d87bba34e575)
+[Release](https://github.com/smdz-studios/cfx-autopull/releases/tag/v0.2.2) · **Commits:** [`367e484`](https://github.com/smdz-studios/cfx-autopull/commit/367e484cf846ea042fa9d4cf8e7dc9145ceecf20) · [`c76bf64`](https://github.com/smdz-studios/cfx-autopull/commit/c76bf642abd87a2177da24eafe86d87bba34e575) · [`7a572f3`](https://github.com/smdz-studios/cfx-autopull/commit/7a572f376fb83cb7a842a3e0260970f72262bba6) · [`d700334`](https://github.com/smdz-studios/cfx-autopull/commit/d700334adb31505c8d40267ff43c92c831c017db)
 
 ## v0.2.1 — Development release
 
@@ -37,13 +34,11 @@ Release notes and development history.
 - Show a live RCON status indicator in the Development server header.
 - Translate connection states into all 11 supported interface languages.
 
-### Reliability
-
 - Check RCON authentication with a read-only server variable query, without restarting resources.
 - Invalidate stale connection results when the endpoint or password changes.
 - Add tests for log tag parsing and authenticated UDP health checks.
 
-**Commits:** [`5b8b60d`](https://github.com/smdz-studios/cfx-autopull/commit/5b8b60d90c9a1047f9abf2dd748f3a02df438acf) · [`9980bb1`](https://github.com/smdz-studios/cfx-autopull/commit/9980bb1bef6692b9a44fd995f9ee292c64527b8a) · [`c7bd17f`](https://github.com/smdz-studios/cfx-autopull/commit/c7bd17fb5faff70b437bb9cbab807370b106d6f7)
+[Release](https://github.com/smdz-studios/cfx-autopull/releases/tag/v0.2.1) · **Commits:** [`5b8b60d`](https://github.com/smdz-studios/cfx-autopull/commit/5b8b60d90c9a1047f9abf2dd748f3a02df438acf) · [`9980bb1`](https://github.com/smdz-studios/cfx-autopull/commit/9980bb1bef6692b9a44fd995f9ee292c64527b8a) · [`c7bd17f`](https://github.com/smdz-studios/cfx-autopull/commit/c7bd17fb5faff70b437bb9cbab807370b106d6f7)
 
 ## v0.2.0 — Development release
 
@@ -55,8 +50,6 @@ Release notes and development history.
 - Skip empty and duplicate repository paths; recheck the resource manifest after updating.
 - Exercise local Git fast-forward updates and dirty-worktree protection, UDP command ordering and authentication rejection, and repeated settings writes.
 
-### Documentation
-
 - Add a categorized FAQ with collapsible questions and answers.
 - Restore the complete contribution, security and support policies.
 - Link release history to the relevant Git commits.
@@ -67,17 +60,11 @@ Release notes and development history.
 
 [Release](https://github.com/smdz-studios/cfx-autopull/releases/tag/v0.1.3) · **Commits:** [`faa841d`](https://github.com/smdz-studios/cfx-autopull/commit/faa841d1151ee42b612a8130dcc7c5aab393d829) · [`c51cd6e`](https://github.com/smdz-studios/cfx-autopull/commit/c51cd6eed813a49416d26c0fc5a8c4d5d021a479) · [`8708da6`](https://github.com/smdz-studios/cfx-autopull/commit/8708da6227a8bf8465e9c2e8c044ca1cbc32f33f) · [`feafc7e`](https://github.com/smdz-studios/cfx-autopull/commit/feafc7ee6fff2d162062e5f151475a6aa03870a7)
 
-### Added
-
 - Dedicated Settings window accessible via an SVG gear icon in the top-right corner.
 - Embedded SVG flag icons for all 11 supported interface languages.
 
-### Changed
-
 - Language, theme and Credits now live in Settings.
 - Refreshed repository documentation and visual identity.
-
-### Preserved
 
 - Existing configuration, saved language preference and encrypted RCON credentials.
 
@@ -113,10 +100,4 @@ Release notes and development history.
 
 ---
 
-<div align="center">
-
-**SMDZ Studios** · [Website](https://smdzstudios.com/) · [Discord](https://discord.gg/6HPcHR4N8m) · [Store](https://smdz-studios.tebex.io/)
-
-<sub>Copyright © 2026 SMDZ Studios. All rights reserved.</sub>
-
-</div>
+[Back to CFX AutoPull](README.md)
