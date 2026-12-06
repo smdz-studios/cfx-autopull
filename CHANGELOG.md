@@ -24,7 +24,7 @@ Release notes and development history.
 - Restore the complete contribution, security and support policies.
 - Link release history to the relevant Git commits.
 
-**Commits:** [`a4e876f`](https://github.com/smdz-studios/cfx-autopull/commit/a4e876f79062533092186ca651e7a801c1ab1add)
+**Commits:** [`a4e876f`](https://github.com/smdz-studios/cfx-autopull/commit/a4e876f79062533092186ca651e7a801c1ab1add) · [`b2971c5`](https://github.com/smdz-studios/cfx-autopull/commit/b2971c5b986aea298e32d2284305f49e6d646abf)
 
 ## v0.1.3 — Developer Preview
 
