@@ -7,8 +7,13 @@ CFX AutoPull is proprietary freeware; see [LICENSE](LICENSE).
 
 ## Status
 
-Version 0.1.0 is under development. Windows binaries are not yet published.
-Source has not yet been compiled or validated against a live FXServer.
+Version 0.1.0 Developer Preview is available for Windows x64. Windows compilation
+and automated tests passed; live FXServer and interactive UI testing are pending.
+
+## Download and installation
+
+- [Download the official release](https://github.com/smdz-studios/cfx-autopull/releases/tag/v0.1.0)
+- [Step-by-step installation and usage guide](INSTALL.md)
 
 ## Initial functionality
 
