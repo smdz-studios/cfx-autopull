@@ -58,7 +58,10 @@ pub fn load() -> Result<Config, String> {
 }
 
 pub fn save(config: &Config) -> Result<(), String> {
-    let path = path()?;
+    save_to(&path()?, config)
+}
+
+fn save_to(path: &std::path::Path, config: &Config) -> Result<(), String> {
     fs::create_dir_all(path.parent().ok_or("Invalid configuration path")?).map_err(|e| e.to_string())?;
     let data = serde_json::to_vec_pretty(config).map_err(|e| e.to_string())?;
     let temp = path.with_extension("tmp");
@@ -84,6 +87,20 @@ mod tests {
         assert!(!config.automatic);
         assert!(config.credential.is_none());
         assert_eq!(config.repositories.len(), 1);
+    }
+
+    #[test]
+    fn saved_configuration_can_be_replaced() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("config.json");
+        let mut config = Config::default();
+        save_to(&path, &config).unwrap();
+        config.language = Language::Es;
+        config.interval = 42;
+        save_to(&path, &config).unwrap();
+        let loaded: Config = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+        assert!(loaded == config);
+        assert!(!path.with_extension("tmp").exists());
     }
 
     #[test]

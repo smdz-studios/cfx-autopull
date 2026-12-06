@@ -1,5 +1,5 @@
 use crate::{config::Config, git, rcon};
-use std::{path::Path, sync::mpsc::Sender};
+use std::{collections::HashSet, path::Path, sync::mpsc::Sender};
 
 #[derive(Clone, Copy)]
 pub enum Mode { Sync, Restart(usize) }
@@ -29,7 +29,23 @@ pub fn run(config: Config, password: String, mode: Mode, tx: &Sender<Event>) {
                 Ok(exe) => exe,
                 Err(e) => { emit(tx, format!("[ERROR] {e}")); return; }
             };
+            let mut visited = HashSet::new();
             for repo in config.repositories.iter().filter(|r| r.enabled) {
+                if repo.path.trim().is_empty() {
+                    emit(tx, "[WARN] Repository directory not configured; skipped".into());
+                    continue;
+                }
+                let root = match Path::new(&repo.path).canonicalize() {
+                    Ok(root) => root,
+                    Err(_) => {
+                        emit(tx, format!("[WARN] {}: repository directory not found", repo.path));
+                        continue;
+                    }
+                };
+                if !visited.insert(root.clone()) {
+                    emit(tx, format!("[WARN] {}: duplicate repository; skipped", repo.path));
+                    continue;
+                }
                 if repo.deploy {
                     if !rcon::valid_resource(&repo.resource) {
                         emit(tx, "[ERROR] Invalid resource name; skipped".into());
@@ -45,11 +61,15 @@ pub fn run(config: Config, password: String, mode: Mode, tx: &Sender<Event>) {
                     }
                 }
                 let name = if repo.resource.is_empty() { &repo.path } else { &repo.resource };
-                match git::sync(&exe, Path::new(&repo.path), &repo.branch) {
+                match git::sync(&exe, &root, &repo.branch) {
                     Ok(false) => emit(tx, format!("[GIT] {name}: up to date")),
                     Ok(true) => {
                         emit(tx, format!("[GIT] {name}: fast-forward completed"));
                         if repo.deploy {
+                            if !root.join("fxmanifest.lua").is_file() && !root.join("__resource.lua").is_file() {
+                                emit(tx, format!("[WARN] {name}: resource manifest removed by update; deployment skipped"));
+                                continue;
+                            }
                             match rcon::deploy(&config.endpoint, &password, &repo.resource) {
                                 Ok(()) => emit(tx, format!("[RCON] {name}: refresh/ensure replies received; verify server state")),
                                 Err(e) => emit(tx, format!("[ERROR] {name}: Git updated, RCON unconfirmed: {e}. Use Deploy only to retry manually.")),

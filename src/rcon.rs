@@ -46,6 +46,41 @@ pub fn deploy(endpoint: &str, password: &str, resource: &str) -> Result<(), Stri
 mod tests {
     use super::*;
     #[test]
+    fn sends_refresh_then_ensure_over_udp() {
+        let server = UdpSocket::bind("127.0.0.1:0").unwrap();
+        server.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+        let endpoint = server.local_addr().unwrap().to_string();
+        let worker = std::thread::spawn(move || {
+            let mut buffer = [0; 1024];
+            for expected in [b"rcon example-password refresh\0".as_slice(),
+                             b"rcon example-password ensure example_resource\0".as_slice()] {
+                let (len, peer) = server.recv_from(&mut buffer).unwrap();
+                assert_eq!(&buffer[..4], &[255; 4]);
+                assert_eq!(&buffer[4..len], expected);
+                server.send_to(b"\xff\xff\xff\xffprint\nOK", peer).unwrap();
+            }
+        });
+        deploy(&endpoint, "example-password", "example_resource").unwrap();
+        worker.join().unwrap();
+    }
+
+    #[test]
+    fn authentication_failure_stops_deployment() {
+        let server = UdpSocket::bind("127.0.0.1:0").unwrap();
+        server.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+        let endpoint = server.local_addr().unwrap().to_string();
+        let worker = std::thread::spawn(move || {
+            let mut buffer = [0; 1024];
+            let (_, peer) = server.recv_from(&mut buffer).unwrap();
+            server.send_to(b"\xff\xff\xff\xffprint\nInvalid password", peer).unwrap();
+            server.set_read_timeout(Some(Duration::from_millis(250))).unwrap();
+            assert!(server.recv_from(&mut buffer).is_err());
+        });
+        assert!(deploy(&endpoint, "example-password", "example_resource").is_err());
+        worker.join().unwrap();
+    }
+
+    #[test]
     fn validates_resource_names() {
         assert!(valid_resource("example_resource"));
         for name in ["", "a;quit", "x\nquit", "a b", "../foo"] { assert!(!valid_resource(name)); }

@@ -1,5 +1,3 @@
-//! Windows DPAPI, scoped to the current Windows user.
-
 #[cfg(windows)]
 mod platform {
     use std::{ffi::c_void, ptr, slice};

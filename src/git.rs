@@ -1,8 +1,14 @@
-use std::{path::{Path, PathBuf}, process::{Command, Stdio}};
+use std::{io::{Read, Seek, SeekFrom}, path::{Path, PathBuf}, process::{Command, Stdio}, thread, time::{Duration, Instant}};
 
 pub fn executable() -> Result<PathBuf, String> {
-    if command(Path::new("git")).arg("--version").stdout(Stdio::null()).stderr(Stdio::null()).status().is_ok_and(|s| s.success()) {
-        return Ok(PathBuf::from("git"));
+    if let Some(paths) = std::env::var_os("PATH") {
+        let name = if cfg!(windows) { "git.exe" } else { "git" };
+        for directory in std::env::split_paths(&paths).filter(|p| p.is_absolute()) {
+            let candidate = directory.join(name);
+            if candidate.is_file() {
+                if let Ok(path) = candidate.canonicalize() { return Ok(path); }
+            }
+        }
     }
     if let Some(local) = std::env::var_os("LOCALAPPDATA") {
         let desktop = PathBuf::from(local).join("GitHubDesktop");
@@ -22,17 +28,42 @@ fn command(exe: &Path) -> Command {
         use std::os::windows::process::CommandExt;
         cmd.creation_flags(0x08000000);
     }
-    cmd.env("GIT_TERMINAL_PROMPT", "0").env("GCM_INTERACTIVE", "never");
+    cmd.env("GIT_TERMINAL_PROMPT", "0").env("GCM_INTERACTIVE", "never")
+        .env("GIT_HTTP_LOW_SPEED_LIMIT", "1024").env("GIT_HTTP_LOW_SPEED_TIME", "30");
     cmd
 }
 
 fn run(exe: &Path, path: &Path, args: &[&str]) -> Result<String, String> {
-    let output = command(exe).current_dir(path).args(args).stdin(Stdio::null())
-        .output().map_err(|_| format!("Could not execute Git {}", args[0]))?;
-    if !output.status.success() {
-        return Err(format!("Git {} failed ({}). Check the repository and authentication in GitHub Desktop.", args[0], output.status));
+    let mut output = tempfile::tempfile().map_err(|_| "Could not create Git output buffer")?;
+    let stdout = output.try_clone().map_err(|_| "Could not open Git output buffer")?;
+    let mut child = command(exe).current_dir(path).args(args).stdin(Stdio::null())
+        .stdout(Stdio::from(stdout)).stderr(Stdio::null())
+        .spawn().map_err(|_| format!("Could not execute Git {}", args[0]))?;
+    let deadline = Instant::now() + Duration::from_secs(90);
+    let status = loop {
+        match child.try_wait() {
+            Ok(Some(status)) => break status,
+            Ok(None) if Instant::now() < deadline => thread::sleep(Duration::from_millis(25)),
+            Ok(None) => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return Err(format!("Git {} timed out; inspect the repository before retrying", args[0]));
+            }
+            Err(_) => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return Err(format!("Could not wait for Git {}", args[0]));
+            }
+        }
+    };
+    if !status.success() {
+        return Err(format!("Git {} failed ({}). Check the repository and authentication in GitHub Desktop.", args[0], status));
     }
-    Ok(String::from_utf8_lossy(&output.stdout).trim().to_owned())
+    output.seek(SeekFrom::Start(0)).map_err(|_| "Could not read Git output")?;
+    let mut bytes = Vec::new();
+    output.take(1_048_577).read_to_end(&mut bytes).map_err(|_| "Could not read Git output")?;
+    if bytes.len() > 1_048_576 { return Err("Git output exceeded the safety limit".into()); }
+    Ok(String::from_utf8_lossy(&bytes).trim().to_owned())
 }
 
 pub fn valid_branch(value: &str) -> bool {
@@ -42,6 +73,7 @@ pub fn valid_branch(value: &str) -> bool {
 
 pub fn sync(exe: &Path, path: &Path, branch: &str) -> Result<bool, String> {
     if !valid_branch(branch) { return Err("Invalid branch name".into()); }
+    if path.as_os_str().is_empty() { return Err("Repository directory not configured".into()); }
     let canonical = path.canonicalize().map_err(|_| "Repository directory not found")?;
     let root = run(exe, &canonical, &["rev-parse", "--show-toplevel"])?;
     if Path::new(&root).canonicalize().map_err(|_| "Invalid Git root")? != canonical {
@@ -71,6 +103,31 @@ pub fn sync(exe: &Path, path: &Path, branch: &str) -> Result<bool, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn local_repository_fast_forward_and_dirty_guard() {
+        let exe = executable().expect("Git is required for integration tests");
+        let temp = tempfile::tempdir().unwrap();
+        let source = temp.path().join("source");
+        let target = temp.path().join("target");
+        std::fs::create_dir(&source).unwrap();
+        run(&exe, &source, &["init", "-b", "main"]).unwrap();
+        run(&exe, &source, &["config", "user.name", "Integration Test"]).unwrap();
+        run(&exe, &source, &["config", "user.email", "test@example.invalid"]).unwrap();
+        run(&exe, &source, &["config", "commit.gpgsign", "false"]).unwrap();
+        std::fs::write(source.join("resource.lua"), "first").unwrap();
+        run(&exe, &source, &["add", "resource.lua"]).unwrap();
+        run(&exe, &source, &["commit", "-m", "initial"]).unwrap();
+        run(&exe, temp.path(), &["clone", source.to_str().unwrap(), target.to_str().unwrap()]).unwrap();
+        assert!(!sync(&exe, &target, "main").unwrap());
+        std::fs::write(source.join("resource.lua"), "second").unwrap();
+        run(&exe, &source, &["commit", "-am", "update"]).unwrap();
+        assert!(sync(&exe, &target, "main").unwrap());
+        assert_eq!(std::fs::read_to_string(target.join("resource.lua")).unwrap(), "second");
+        std::fs::write(target.join("resource.lua"), "local edit").unwrap();
+        assert!(sync(&exe, &target, "main").unwrap_err().contains("Local changes"));
+        assert_eq!(std::fs::read_to_string(target.join("resource.lua")).unwrap(), "local edit");
+    }
+
     #[test]
     fn rejects_invalid_branches() {
         for name in ["", "-bad", "../main", "main;cmd", "a b"] { assert!(!valid_branch(name)); }
