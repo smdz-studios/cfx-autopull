@@ -4,13 +4,13 @@
 
 From download to your first automatic deployment.
 
-[Home](README.md) · [Installation](INSTALL.md) · [Changelog](CHANGELOG.md) · [Support](SUPPORT.md) · [Security](SECURITY.md)
+[Home](README.md) · [Installation](INSTALL.md) · [FAQ](FAQ.md) · [Changelog](CHANGELOG.md) · [Support](SUPPORT.md) · [Security](SECURITY.md)
 
 </div>
 
 ---
 
-This guide covers CFX AutoPull v0.1.3 Developer Preview for Windows x64.
+This guide covers CFX AutoPull v0.2.0 for development workflows for Windows x64.
 No installer or Rust development tools are required.
 
 ## Quick navigation
@@ -179,9 +179,12 @@ does not run as a background service or system tray application.
 
 ## 8. Troubleshooting
 
+See the [FAQ](FAQ.md) for additional answers.
+
 | Message or symptom | What to do |
 | --- | --- |
 | Git not found | Install Git for Windows or GitHub Desktop; restart CFX AutoPull. |
+| Git operation timed out | Inspect the repository and network; retry only after confirming no Git operation remains active. |
 | Git fetch failed | Check the network, origin remote and non-interactive Git credentials. |
 | Repository directory not found | Enter the full path to an existing local clone. |
 | Select the root directory | Choose the actual Git working-tree root. |
@@ -214,7 +217,7 @@ This does not delete your Git repositories or FXServer resources.
 
 ## 10. Current limitations and support
 
-This is a developer preview. See the release and CI results for build validation;
+Use the published Windows build for development workflows. See the release and CI results for build validation;
 live FXServer integration and interactive UI testing are still pending.
 The current version supports multiple repositories but one RCON endpoint.
 There is no installer, remote file transfer, built-in NUI build, automatic

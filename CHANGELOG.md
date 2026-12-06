@@ -4,13 +4,31 @@
 
 Release notes and development history.
 
-[Home](README.md) · [Installation](INSTALL.md) · [Changelog](CHANGELOG.md) · [Support](SUPPORT.md) · [Security](SECURITY.md)
+[Home](README.md) · [Installation](INSTALL.md) · [FAQ](FAQ.md) · [Changelog](CHANGELOG.md) · [Support](SUPPORT.md) · [Security](SECURITY.md)
 
 </div>
 
 ---
 
+## v0.2.0 — Development release
+
+### Reliability
+
+- Limit individual Git operations to 90 seconds and bound captured output.
+- Skip empty and duplicate repository paths; recheck the resource manifest after updating.
+- Exercise local Git fast-forward updates and dirty-worktree protection, UDP command ordering and authentication rejection, and repeated settings writes.
+
+### Documentation
+
+- Add a categorized FAQ with collapsible questions and answers.
+- Restore the complete contribution, security and support policies.
+- Link release history to the relevant Git commits.
+
+**Commits:** [`a4e876f`](https://github.com/smdz-studios/cfx-autopull/commit/a4e876f79062533092186ca651e7a801c1ab1add)
+
 ## v0.1.3 — Developer Preview
+
+[Release](https://github.com/smdz-studios/cfx-autopull/releases/tag/v0.1.3) · **Commits:** [`faa841d`](https://github.com/smdz-studios/cfx-autopull/commit/faa841d1151ee42b612a8130dcc7c5aab393d829) · [`c51cd6e`](https://github.com/smdz-studios/cfx-autopull/commit/c51cd6eed813a49416d26c0fc5a8c4d5d021a479) · [`8708da6`](https://github.com/smdz-studios/cfx-autopull/commit/8708da6227a8bf8465e9c2e8c044ca1cbc32f33f) · [`feafc7e`](https://github.com/smdz-studios/cfx-autopull/commit/feafc7ee6fff2d162062e5f151475a6aa03870a7)
 
 ### Added
 
@@ -28,11 +46,15 @@ Release notes and development history.
 
 ## v0.1.2 — Developer Preview
 
+[Release](https://github.com/smdz-studios/cfx-autopull/releases/tag/v0.1.2) · **Commits:** [`9a246de`](https://github.com/smdz-studios/cfx-autopull/commit/9a246de42e4461d35b05dddf157140d5d6efc1d9) · [`8a20e1c`](https://github.com/smdz-studios/cfx-autopull/commit/8a20e1c692c44bdfd6f81a9ae440bb4dc8a7bd8a) · [`3ac7f99`](https://github.com/smdz-studios/cfx-autopull/commit/3ac7f9947322b4837273a3f6d7a125af1970f5e2) · [`ec08848`](https://github.com/smdz-studios/cfx-autopull/commit/ec08848d8e88e10860bd5cc5771428e99ee769ec) · [`5ff7226`](https://github.com/smdz-studios/cfx-autopull/commit/5ff7226a91c32ca66623fc12f98a64a53d09a9eb) · [`5f32299`](https://github.com/smdz-studios/cfx-autopull/commit/5f32299060b88de1570b54b452b1894cfa4a5ef3)
+
 - Add an in-app language selector with automatic preference persistence.
 - Translate the interface into English, Spanish, German, French, Portuguese (Portugal and Brazil), Italian, Dutch, Polish, Turkish and Russian.
 - Keep technical activity messages in English for consistent troubleshooting.
 
 ## v0.1.1 — Developer Preview
+
+[Release](https://github.com/smdz-studios/cfx-autopull/releases/tag/v0.1.1) · **Commits:** [`dfcb9c5`](https://github.com/smdz-studios/cfx-autopull/commit/dfcb9c55b64c65e1f3f3d5e76443c55ea2b7c3b1) · [`9500b5a`](https://github.com/smdz-studios/cfx-autopull/commit/9500b5a588e203fd940f31862c3fbac0a6b56c05) · [`cbf0b1b`](https://github.com/smdz-studios/cfx-autopull/commit/cbf0b1bf3fbef4a48d376941bec9cf40eb6d972c) · [`2976b6c`](https://github.com/smdz-studios/cfx-autopull/commit/2976b6c6ce73c210e37482d28e32243061dfed88)
 
 - Automatically save repository settings, server endpoint, interval, theme and monitoring state.
 - Remember the RCON password using Windows DPAPI (current Windows user).
@@ -42,6 +64,8 @@ Release notes and development history.
 - Add credential protection and configuration migration tests.
 
 ## v0.1.0 — Developer Preview
+
+[Release](https://github.com/smdz-studios/cfx-autopull/releases/tag/v0.1.0) · **Commits:** [`32d28d9`](https://github.com/smdz-studios/cfx-autopull/commit/32d28d90c47ea5c712683afce85790c682e5ef01) · [`1870842`](https://github.com/smdz-studios/cfx-autopull/commit/18708426b756b740affd446a49b0e21318750551) · [`98acbf5`](https://github.com/smdz-studios/cfx-autopull/commit/98acbf554bd4839ae973c239f9fef7d975db031c) · [`c88785b`](https://github.com/smdz-studios/cfx-autopull/commit/c88785ba43e3bac221f47ffc54bacbf87c482017) · [`f0b35f9`](https://github.com/smdz-studios/cfx-autopull/commit/f0b35f94545d727362633fd3d1d18732d5f6ca61) · [`2bcab7c`](https://github.com/smdz-studios/cfx-autopull/commit/2bcab7c75f8c5f3dfea170a56db2af8603e5f06e)
 
 - Native Rust desktop application foundation.
 - Local Git repository monitoring and fast-forward-only updates.

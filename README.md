@@ -12,7 +12,7 @@ A lightweight native Rust desktop companion for FiveM and RedM developers.
 [![Installation](https://img.shields.io/badge/Installation-Guide-334155?style=for-the-badge)](INSTALL.md)
 [![License](https://img.shields.io/badge/License-Proprietary-334155?style=for-the-badge)](LICENSE)
 
-[Discord](https://discord.gg/6HPcHR4N8m) · [Official store](https://smdz-studios.tebex.io/) · [Website](https://smdzstudios.com/)
+[FAQ](FAQ.md) · [Discord](https://discord.gg/6HPcHR4N8m) · [Official store](https://smdz-studios.tebex.io/) · [Website](https://smdzstudios.com/)
 
 </div>
 
@@ -37,7 +37,7 @@ Built and maintained by **SMDZ Studios**, using Rust and a native desktop UI.
 No Electron, Node.js or browser-based runtime is required.
 
 > [!IMPORTANT]
-> CFX AutoPull is a developer preview. Published Windows builds pass automated
+> CFX AutoPull is intended for everyday development workflows. Published Windows builds pass automated
 > compilation and tests, but live FXServer integration and interactive UI validation
 > are still ongoing. Use a development server, not a live production server.
 
@@ -132,11 +132,16 @@ For detailed instructions, examples and troubleshooting, read the
 | Document | Description |
 | :--- | :--- |
 | [Installation](INSTALL.md) | Download, setup, usage and troubleshooting. |
+| [FAQ](FAQ.md) | Common questions about Git, RCON and settings. |
 | [Changelog](CHANGELOG.md) | Version history and changes. |
 | [Support](SUPPORT.md) | Where and how to ask for help. |
 | [Contributing](CONTRIBUTING.md) | Community participation and project policy. |
 | [Security](SECURITY.md) | Safe configuration and private vulnerability reporting. |
 | [License](LICENSE) | Proprietary software usage terms. |
+
+## Frequently asked questions
+
+Have questions about private repositories, remote servers, automatic deployment or saved credentials? Read the [FAQ](FAQ.md) before opening an issue.
 
 ## Development
 
