@@ -1,6 +1,6 @@
 # Installation and usage
 
-This guide covers CFX AutoPull v0.1.1 Developer Preview for Windows x64.
+This guide covers CFX AutoPull v0.1.2 Developer Preview for Windows x64.
 No installer or Rust development tools are required.
 
 ## 1. Check the requirements
@@ -17,8 +17,8 @@ machines or run CFX AutoPull on the Windows server itself.
 
 ## 2. Download and open the application
 
-1. Open the [official release page](https://github.com/smdz-studios/cfx-autopull/releases/tag/v0.1.1).
-2. Under **Assets**, download [CFX-AutoPull-Portable.exe](https://github.com/smdz-studios/cfx-autopull/releases/download/v0.1.1/CFX-AutoPull-Portable.exe).
+1. Open the [official release page](https://github.com/smdz-studios/cfx-autopull/releases/tag/v0.1.2).
+2. Under **Assets**, download [CFX-AutoPull-Portable.exe](https://github.com/smdz-studios/cfx-autopull/releases/download/v0.1.2/CFX-AutoPull-Portable.exe).
 3. Optionally download `SHA256SUMS.txt` and `LICENSE.txt` from the same release.
 4. Move the executable to a permanent folder, for example `C:\Tools\CFX-AutoPull\`.
 5. To verify the download, open PowerShell in that folder and run:

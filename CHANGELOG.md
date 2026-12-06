@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.2 — Developer Preview
 
 - Add an in-app language selector with automatic preference persistence.
 - Translate the interface into English, Spanish, German, French, Portuguese (Portugal and Brazil), Italian, Dutch, Polish, Turkish and Russian.
