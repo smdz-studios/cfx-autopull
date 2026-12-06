@@ -63,8 +63,6 @@ GitHub Desktop does not need to remain open. No resource restart is triggered by
 
 [Read the complete installation guide →](INSTALL.md)
 
-> [!IMPORTANT]
-> Designed for development servers. RCON is unencrypted; use localhost or a trusted private network/VPN. The application does not transfer files to remote servers. Live FXServer integration and interactive Windows testing are still being validated.
 
 ## Languages
 
