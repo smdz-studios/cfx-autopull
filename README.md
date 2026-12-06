@@ -21,6 +21,11 @@ CFX AutoPull is a free, portable Windows application that automates the process 
 
 Instead of manually pulling changes in GitHub Desktop and restarting resources in the server console, you can focus on developing and testing.
 
+<img width="1915" height="1016" alt="cfx_autopull_1" src="https://github.com/user-attachments/assets/abbb3795-364a-40a9-8761-9f54e695921e" />
+
+<img width="1919" height="796" alt="cfx_autopull_2" src="https://github.com/user-attachments/assets/9d44ea84-03e5-4a7d-b5b5-14ad9f3d7e6e" />
+
+
 ## How it works
 
 ```mermaid
@@ -31,6 +36,8 @@ flowchart LR
     D --> E["ensure resource"]
     C -->|No or deployment disabled| F["No restart"]
 ```
+<img width="1390" height="141" alt="cfx_autopull_3" src="https://github.com/user-attachments/assets/63c70d0f-a68f-4b07-bd0a-95f7aa383f36" />
+
 
 GitHub Desktop does not need to remain open. No resource restart is triggered by an unchanged Git tree.
 
