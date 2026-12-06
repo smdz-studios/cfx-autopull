@@ -87,6 +87,13 @@ Discovery reads recent repository-addition entries from GitHub Desktop's local l
 ## Settings & compatibility
 
 <details>
+<summary><strong>Is Linux supported?</strong></summary>
+
+The official portable application supports Windows x64. A Linux release is not currently planned and has no estimated date.
+
+</details>
+
+<details>
 <summary><strong>Is CFX AutoPull free, and may I modify or redistribute it?</strong></summary>
 
 Official unmodified releases are free for personal and internal professional use, including commercial resource development. The project is proprietary, not open source. Public access to the source does not grant unrestricted modification, redistribution or code reuse. Share the official release link. See [LICENSE](LICENSE) for the full terms and exceptions.
@@ -103,7 +110,7 @@ Open Settings → Help & about → Repeat tutorial. The guide is optional and do
 <details>
 <summary><strong>Where are my settings and password stored?</strong></summary>
 
-Settings are stored in `%LOCALAPPDATA%\\CFX-AutoPull\\config.json`. Windows DPAPI protects saved passwords for the current Windows user. Changing the endpoint clears the previous password; clearing the password field removes the saved credential. Failed credential recovery pauses automatic monitoring. If configuration loading fails, automatic saving is disabled to avoid overwriting the existing file; back it up before using Save settings.
+By default settings are stored in `%LOCALAPPDATA%\\CFX-AutoPull\\config.json`. You can choose a different folder in Settings → General → Change folder. The previous file is retained as a backup. Windows DPAPI protects saved passwords for the current Windows user. Changing the endpoint clears the previous password; clearing the password field removes the saved credential. Failed credential recovery pauses automatic monitoring. If configuration loading fails, automatic saving is disabled to avoid overwriting the existing file; back it up before using Save settings.
 
 </details>
 
@@ -117,14 +124,14 @@ The app supports multiple local repositories and one RCON endpoint. Multiple ser
 <details>
 <summary><strong>Does monitoring continue when I close the app?</strong></summary>
 
-Yes, if Automatic sync is enabled. The Windows close button (X) hides the application in the Windows notification area (or minimizes to the taskbar if the tray is unavailable). To stop monitoring and quit completely, select Settings → Exit application or use the tray menu. Any active synchronization finishes before exit. See [Enable automation](INSTALL.md#6-enable-automation).
+Yes, if Automatic sync is enabled. The Windows close button (X) hides the application in the Windows notification area (or minimizes to the taskbar if the tray is unavailable). To stop monitoring and quit completely, select Settings → Exit application or use the tray menu. Confirm the exit, or disable confirmation in General. Any active synchronization finishes before exit. See [Enable automation](INSTALL.md#6-enable-automation).
 
 </details>
 
 <details>
 <summary><strong>Is it suitable for a production server?</strong></summary>
 
-CFX AutoPull is intended for development. Resource restarts can disrupt players, and live FXServer integration is still being validated. Test with your own resources before relying on automation.
+CFX AutoPull is designed for development workflows. Resource restarts can disrupt active players; use a development server and maintain backups.
 
 </details>
 

@@ -270,6 +270,20 @@ mod tests {
     }
 
     #[test]
+    fn every_translation_key_is_available() {
+        let keys = ["tour.stats", "Cancel", "Do not ask again", "exit.confirm", "tip.tray", "Minimize to tray", "Confirm before exiting", "Could not change configuration folder", "Configuration folder changed", "config.folder_help", "Change folder", "Configuration folder", "stats.errors", "stats.deployed", "stats.updated", "stats.sync", "Errors", "RCON replies", "Resources updated", "Synchronizations", "Session statistics", "startup.ready", "startup.git_missing", "startup.git_found", "startup.config", "startup.begin", "Disabled", "Enabled", "tour.settings", "tour.activity", "tour.sync", "tour.deploy", "tour.repositories", "tour.server", "tour.welcome", "tour.replay", "Preferences are saved automatically.", "Installation guide", "Repeat tutorial", "Finish tutorial", "Next", "Previous", "Skip tutorial", "Welcome to CFX AutoPull", "Guided tutorial", "Help & about", "Updates", "General", "Open in GitHub Desktop", "Open application", "Toggle monitoring", "Copy logs", "Export logs", "All", "Search logs", "Hide idle logs", "Discover repositories", "Repository", "Up to date", "Updated", "Check activity", "Not checked", "Last check", "Repository settings", "Browse", "Search local Git folders", "Scan default folders", "Add", "Waiting for network", "No repositories found", "Closing the window hides the application in the notification area.", "Copy all retained activity messages", "Save all retained activity messages as a text file", "Skip routine automatic checks in the activity log", "RCON not tested", "RCON verified", "RCON status shows the last test. Use Test RCON to check again.", "Exit application", "Closing the window minimizes the application.", "tip.exit", "Check for updates automatically", "Check for updates", "Checking for updates", "No update available", "Update available", "Could not check for updates", "tip.updates", "tip.update_now", "Show tooltips", "tip.tooltips", "tip.settings", "tip.clear", "tip.automatic", "tip.sync", "tip.endpoint", "tip.password", "tip.test", "tip.interval", "tip.save", "tip.add", "tip.monitor", "tip.deploy", "tip.one", "tip.remove", "tip.root", "tip.branch", "tip.resource", "tip.startup", "tip.minimize", "tip.theme", "tip.language", "tip.credits", "Enter the RCON address", "Invalid RCON address", "Enter the RCON password", "RCON password cannot contain spaces or control characters", "Invalid RCON configuration", "RCON authentication rejected", "RCON disabled on server", "Test RCON", "Windows startup", "Start with Windows", "Start minimized", "Automatic sync continues when minimized if enabled.", "Sync resource", "Not configured", "Checking RCON", "RCON unavailable", "Settings", "Appearance", "Choose your preferred language", "Language", "Dark mode", "Credits", "Activity", "Clear", "Automatic sync", "Sync now", "Working...", "Monitoring", "Paused", "Development server", "RCON endpoint", "Password", "Settings are saved automatically. RCON passwords are protected by Windows DPAPI. Use localhost or a private network.", "Interval (seconds)", "Save settings", "Repositories", "+ Add repository", "Monitor", "Auto deploy", "Deploy only", "Remove", "Local root", "Branch", "Resource", "Version", "Developed and maintained by", "Community & support", "Join our Discord", "FiveM & RedM resources", "Visit our official store", "Official website", "GitHub repository", "Copyright © 2024 SMDZ Studios. All rights reserved.", "Proprietary freeware. Not affiliated with Cfx.re or Rockstar Games."];
+        assert_eq!(Language::ALL.len(), 15);
+        for language in Language::ALL {
+            for key in keys {
+                assert!(!language.text(key).trim().is_empty());
+                if key.starts_with("tip.") || key.starts_with("tour.") || key.starts_with("stats.") || key.starts_with("config.") || key.starts_with("exit.") {
+                    assert_ne!(language.text(key), key);
+                }
+            }
+        }
+    }
+
+    #[test]
     fn language_round_trip_and_fallback() {
         for language in Language::ALL {
             let encoded = serde_json::to_string(&language).unwrap();

@@ -4,7 +4,8 @@
 
 **Automatic Git updates and resource reloads for FiveM & RedM.**
 
-[![Download](https://img.shields.io/badge/Download-Windows%20x64-2563eb?style=for-the-badge)](https://github.com/smdz-studios/cfx-autopull/releases/latest)
+[![Download](https://img.shields.io/badge/Download-Windows%20x64-2563eb?style=for-the-badge)](https://github.com/smdz-studios/cfx-autopull/releases/latest/download/CFX-AutoPull-Portable.exe)
+[![Release](https://img.shields.io/github/v/release/smdz-studios/cfx-autopull?style=for-the-badge)](https://github.com/smdz-studios/cfx-autopull/releases/latest)
 [![Installation](https://img.shields.io/badge/Installation-Guide-334155?style=for-the-badge)](INSTALL.md)
 [![License](https://img.shields.io/badge/License-Proprietary-334155?style=for-the-badge)](LICENSE)
 
@@ -43,14 +44,18 @@ GitHub Desktop does not need to remain open. No resource restart is triggered by
 | Version checker | Check official releases and notify when a newer portable build is available. |
 | Connection status | See the last authenticated RCON test without periodic console spam. |
 | Windows startup | Launch at sign-in and optionally start minimized. |
-| Background monitoring | Hide to the Windows notification area and manage synchronization from the tray menu. |
+| Background monitoring | Hide to the Windows notification area, manage synchronization from the tray menu and confirm a full exit. |
 | Repository discovery | Find recent GitHub Desktop repositories and scan local folders. |
 | Session statistics | Track successful repository checks, file updates, RCON deployment replies and synchronization errors. |
 | Activity console | Startup diagnostics, timestamped logs, filters, search, copy, TXT export and quiet monitoring. |
 | Offline scheduling | Pause Git checks when Windows reports no network connection. |
 | Guided tutorial | Learn the interface step by step on first launch or replay the guide from Settings. |
-| Persistent settings | Remember repositories, server settings and preferences; protect saved passwords with Windows DPAPI. |
-| Native Rust interface | Light and dark themes, colored activity logs and 11 interface languages. |
+| Persistent settings | Remember repositories, server settings and preferences; choose the configuration folder and protect saved passwords with Windows DPAPI. |
+| Native Rust interface | Light and dark themes, colored activity logs and 15 interface languages. |
+
+## Supported platforms
+
+**Windows x64** is supported. Linux is not currently planned for a release; a port may be considered in the future, but there is no schedule or estimated release date.
 
 ## Get started
 
@@ -63,7 +68,6 @@ GitHub Desktop does not need to remain open. No resource restart is triggered by
 
 [Read the complete installation guide →](INSTALL.md)
 
-
 ## Languages
 
 | | Language | | Language |
@@ -73,7 +77,9 @@ GitHub Desktop does not need to remain open. No resource restart is triggered by
 | <img src="assets/flags/pt.svg" width="24" alt="Portugal"> | Português | <img src="assets/flags/br.svg" width="24" alt="Brazil"> | Português (Brasil) |
 | <img src="assets/flags/it.svg" width="24" alt="Italy"> | Italiano | <img src="assets/flags/nl.svg" width="24" alt="Netherlands"> | Nederlands |
 | <img src="assets/flags/pl.svg" width="24" alt="Poland"> | Polski | <img src="assets/flags/tr.svg" width="24" alt="Türkiye"> | Türkçe |
-| <img src="assets/flags/ru.svg" width="24" alt="Russia"> | Русский | | |
+| <img src="assets/flags/ru.svg" width="24" alt="Russia"> | Русский | <img src="assets/flags/se.svg" width="24" alt="Sweden"> | Svenska |
+| <img src="assets/flags/dk.svg" width="24" alt="Denmark"> | Dansk | <img src="assets/flags/no.svg" width="24" alt="Norway"> | Norsk (bokmål) |
+| <img src="assets/flags/fi.svg" width="24" alt="Finland"> | Suomi | | |
 
 ## License
 

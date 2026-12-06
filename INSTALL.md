@@ -91,9 +91,9 @@ Click **Discover repositories** to find recent GitHub Desktop repositories and l
 
 Leave Auto deploy disabled for Git-only synchronization. Add more repositories as needed.
 
-The first launch includes a seven-step guided tutorial with highlighted controls. Use Next or Previous at any time, or Skip tutorial. To replay it, open **Settings → Help & about → Repeat tutorial**.
+The first launch includes a eight-step guided tutorial with animated highlights, progress and a language selector on the welcome screen. Use Next or Previous at any time, or Skip tutorial. To replay it, open **Settings → Help & about → Repeat tutorial**.
 
-Settings are saved automatically. The gear opens six categories: General (language and tooltips), Appearance (theme), Windows startup, Activity, Updates and Help & about.
+Settings are saved automatically. The gear opens six categories: General (language, tooltips, configuration folder and exit confirmation), Appearance (theme), Windows startup, Activity, Updates and Help & about.
 
 ## 5. Test the first update
 
@@ -125,7 +125,11 @@ To launch at Windows sign-in, open **Settings**:
 | Start with Windows | Launch for the current Windows user. |
 | Start minimized | Launch in the notification area; available only with Windows startup enabled. |
 
-Automatic sync must be enabled separately. To stop monitoring without exiting, disable Automatic sync. To quit completely, open **Settings → Exit application**. Any active synchronization is allowed to finish before the program exits. Window size, position and maximized state are remembered. Windows network status is used to pause scheduled Git checks when offline; it does not guarantee GitHub is reachable.
+Automatic sync must be enabled separately. To stop monitoring without exiting, disable Automatic sync. Use **Settings → Minimize to tray** to hide the window. To quit completely, open **Settings → Exit application** or use the tray menu. The confirmation can be disabled or re-enabled under General. Any active synchronization is allowed to finish before the program exits. Window size, position and maximized state are remembered. Windows network status is used to pause scheduled Git checks when offline; it does not guarantee GitHub is reachable.
+
+### Configuration folder
+
+Open **Settings → General → Change folder** to choose where config.json is stored. The current configuration is copied to the selected folder and the previous file is retained as a backup. A different existing configuration is not overwritten. The location is remembered in `%LOCALAPPDATA%\\CFX-AutoPull\\config-location.json`. Keep the selected folder accessible and private; saved RCON credentials remain protected by Windows DPAPI.
 
 ## 7. Update or uninstall
 
@@ -137,7 +141,7 @@ Automatic sync must be enabled separately. To stop monitoring without exiting, d
 %LOCALAPPDATA%\CFX-AutoPull\
 ```
 
-This does not delete your repositories or resources. If you move the executable, disable and re-enable Windows startup to update its registered path.
+If you selected a custom configuration folder, remove its config.json and any retained backups separately only if you no longer need them. This does not delete your repositories or resources. If you move the executable, disable and re-enable Windows startup to update its registered path.
 
 ---
 

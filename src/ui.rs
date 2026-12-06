@@ -174,6 +174,7 @@ impl App {
     }
 
     fn request_exit(&mut self, ctx: &egui::Context) {
+        self.tutorial = None;
         if self.config.confirm_exit {
             self.exit_prompt = true;
             self.exit_skip = false;
@@ -339,6 +340,7 @@ impl eframe::App for App {
                     let settings = ui.add(egui::ImageButton::new(icon)).help(show_tooltips, t("tip.settings"));
                     targets[7] = Some(settings.rect);
                     if settings.clicked() {
+                        self.settings_animation = Instant::now();
                         self.settings_open = !self.settings_open;
                         self.credits_open = false;
                     }
@@ -608,7 +610,7 @@ impl eframe::App for App {
                                 ui.add_space(12.0);
                                 ui.separator();
                                 ui.strong(t("Configuration folder"));
-                                ui.label(&self.config_location);
+                                ui.label(egui::RichText::new(&self.config_location).monospace().small());
                                 ui.small(t("config.folder_help"));
                                 if ui.add_enabled(!self.save_blocked, egui::Button::new(t("Change folder"))).help(show_tooltips, t("config.folder_help")).clicked() { choose_folder = true; }
                                 ui.add_space(10.0);
@@ -740,7 +742,7 @@ impl eframe::App for App {
                 });
             self.credits_open = open;
         }
-        if self.exit_prompt {
+        if self.exit_prompt && self.tutorial.is_none() {
             let mut confirm = false;
             let mut cancel = false;
             let modal = egui::Modal::new(egui::Id::new("confirm_exit")).show(ctx, |ui| {
