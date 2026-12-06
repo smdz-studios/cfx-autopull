@@ -16,7 +16,7 @@ Release history and source commits.
 - Clarify proprietary usage permissions, reserved rights, official distribution and responsible security reporting.
 - Align setup, support and contribution documentation with the updated controls and license.
 
-**UI commit:** [`cadc835`](https://github.com/smdz-studios/cfx-autopull/commit/cadc83508cacd3908acaa92ada0ef7f198b38d13)
+**Commits:** [`cadc835`](https://github.com/smdz-studios/cfx-autopull/commit/cadc83508cacd3908acaa92ada0ef7f198b38d13) · [`3de7943`](https://github.com/smdz-studios/cfx-autopull/commit/3de7943b42bf8a1c0aa51d1cb0daedb4c95cadc6)
 
 ## v1.2.1 — Startup diagnostics
 
