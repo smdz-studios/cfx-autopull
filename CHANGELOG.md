@@ -10,6 +10,15 @@ Release history and source commits.
 
 ---
 
+## v1.2.1 — Startup diagnostics
+
+- Replace unsupported navigation glyphs in the tutorial with font-safe text separators in all languages.
+- Show a concise startup summary with application version, configuration, Git detection, repository counts, monitoring and Windows startup preferences.
+- Log actual RCON test results and state changes without periodic RCON polling or duplicate messages.
+- Keep credentials out of startup diagnostics.
+
+**Commit:** [`1632522`](https://github.com/smdz-studios/cfx-autopull/commit/1632522412613cb8d4bdf020b253ae5613987499)
+
 ## v1.2.0 — Guided onboarding
 
 - Add a seven-step interactive guide with animated highlights, language selection and immediate navigation.

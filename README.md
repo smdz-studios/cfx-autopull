@@ -45,7 +45,7 @@ GitHub Desktop does not need to remain open. No resource restart is triggered by
 | Windows startup | Launch at sign-in and optionally start minimized. |
 | Background monitoring | Hide to the Windows notification area and manage synchronization from the tray menu. |
 | Repository discovery | Find recent GitHub Desktop repositories and scan local folders. |
-| Activity console | Search, filter, copy and export timestamped activity; hide idle logs. |
+| Activity console | Startup diagnostics, timestamped logs, filters, search, copy, TXT export and quiet monitoring. |
 | Offline scheduling | Pause Git checks when Windows reports no network connection. |
 | Guided tutorial | Learn the interface step by step on first launch or replay the guide from Settings. |
 | Persistent settings | Remember repositories, server settings and preferences; protect saved passwords with Windows DPAPI. |

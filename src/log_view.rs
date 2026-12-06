@@ -83,7 +83,7 @@ impl HealthLog {
             Status::Disconnected | Status::InvalidConfiguration | Status::AuthenticationRejected | Status::ServerDisabled => "WARN",
             _ => "RCON",
         };
-        let mut line = format!("[{tag}] RCON: {}", language.text(status.label()));
+        let mut line = if status == Status::Unconfigured { format!("[{tag}] RCON: {}", language.text(status.label())) } else { format!("[{tag}] {}", language.text(status.label())) };
         if let Some(detail) = detail {
             line.push_str(" | ");
             line.push_str(language.text(detail));
@@ -100,9 +100,9 @@ mod health_log_tests {
     #[test]
     fn logs_only_changes_and_uses_actual_result() {
         let mut log = HealthLog::default();
-        assert_eq!(log.observe(Status::Checking, None, Language::En).as_deref(), Some("[RCON] RCON: Checking RCON"));
+        assert_eq!(log.observe(Status::Checking, None, Language::En).as_deref(), Some("[RCON] Checking RCON"));
         assert!(log.observe(Status::Checking, None, Language::En).is_none());
-        assert_eq!(log.observe(Status::Connected, None, Language::Es).as_deref(), Some("[OK] RCON: RCON verificado"));
+        assert_eq!(log.observe(Status::Connected, None, Language::Es).as_deref(), Some("[OK] RCON verificado"));
         assert!(log.observe(Status::Connected, None, Language::Es).is_none());
         assert!(log.observe(Status::AuthenticationRejected, None, Language::En).unwrap().starts_with("[WARN]"));
     }

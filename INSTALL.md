@@ -102,7 +102,7 @@ Settings are saved automatically. The gear opens six categories: General (langua
 2. Start FXServer and confirm the RCON indicator is green if using Auto deploy.
 3. Push a test commit that changes a tracked resource file from a different working copy.
 4. Click **Sync now** for all monitored repositories or **Sync resource** for one repository.
-5. Check the repository card, activity log and FXServer console. Activity can be filtered, searched, copied or exported as TXT. Hide idle logs suppresses routine automatic checks without changes.
+5. Check the repository card, activity log and FXServer console. On launch, the activity log summarizes configuration, Git detection, repository counts, automatic synchronization and RCON test results. RCON state changes are logged once without periodic polling. Activity can be filtered, searched, copied or exported as TXT. Hide idle logs suppresses routine automatic checks without changes.
 
 When tracked files change and Auto deploy is enabled, the application sends:
 
