@@ -84,9 +84,9 @@ Yes, if the application has access to the actual resource files and can reach th
 </details>
 
 <details>
-<summary><strong>What is the difference between Sync now and Deploy only?</strong></summary>
+<summary><strong>What is the difference between Sync now and Sync resource?</strong></summary>
 
-Sync now checks enabled repositories and applies eligible updates. Auto deploy sends RCON commands only after a local Git update. Deploy only sends refresh and ensure to the configured resource without pulling any files. It can restart a resource even when Git is up to date.
+Sync now checks all enabled repositories. Sync resource checks one selected repository. Auto deploy sends refresh and ensure only after a successful Git update that changes the tracked file tree. Empty commits and unchanged repositories do not restart resources.
 
 </details>
 
@@ -100,14 +100,14 @@ Verify the server address, UDP port, password, firewall and server status. A tim
 <details>
 <summary><strong>Why does my resource not restart after a commit?</strong></summary>
 
-Check Monitor, Auto deploy, branch, local root, resource name and the Activity log. If a local update was already applied outside CFX AutoPull, its next check may find no new commit to deploy. Use Deploy only after confirming the correct server and resource.
+Check Monitor, Auto deploy, branch, local root, resource name and the Activity log. If a local update was already applied outside CFX AutoPull, its next check may find no new commit to deploy. If a previous update was applied elsewhere or a deployment failed, inspect the server console and restart the intended resource manually if necessary.
 
 </details>
 
 <details>
 <summary><strong>What does the RCON connection indicator mean?</strong></summary>
 
-Green indicates a successful authenticated response, red indicates an unavailable endpoint or rejected request, yellow indicates a pending check and gray means the connection is not configured correctly. Checks run approximately every 30 seconds using a read-only server variable query and do not restart resources.
+Green indicates a successful authenticated response, red indicates an unavailable endpoint or rejected request, yellow indicates a pending check and gray means the connection is not configured correctly. Checks run approximately every 30 seconds while the app is visible using a read-only server variable query and do not restart resources.
 
 </details>
 
@@ -143,7 +143,14 @@ Close the application, download the new official portable executable, verify its
 <details>
 <summary><strong>Does automatic synchronization run when the application is closed?</strong></summary>
 
-No. Keep the application running. If Automatic sync was enabled, monitoring resumes when you open it again. Disable it before closing if you do not want that behavior.
+No. Closing the application stops monitoring. Minimizing the window keeps automatic synchronization active if enabled. If Automatic sync was enabled, monitoring resumes when you open the app again.
+
+</details>
+
+<details>
+<summary><strong>Can CFX AutoPull start with Windows and remain minimized?</strong></summary>
+
+Yes. Open Settings, enable Start with Windows and then Start minimized if desired. Enable Automatic sync separately to keep monitoring while minimized. The application uses per-user Windows startup registration, without administrator permissions. Disable and re-enable startup after moving the executable.
 
 </details>
 

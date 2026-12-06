@@ -10,7 +10,7 @@ From download to your first automatic deployment.
 
 ---
 
-This guide covers CFX AutoPull v0.2.1 for development workflows for Windows x64.
+This guide covers CFX AutoPull v0.2.2 for development workflows for Windows x64.
 No installer or Rust development tools are required.
 
 ## Quick navigation
@@ -149,27 +149,25 @@ The Development server header displays the result of the most recent authenticat
 | Yellow | A check is pending or in progress. |
 | Gray | Endpoint or password is missing or invalid. |
 
-The app checks approximately every 30 seconds when configured, deferring checks during synchronization where possible. It queries `sv_maxclients` without changing its value or restarting resources. These checks may appear in the FXServer console. The green indicator confirms the latest RCON response, not the state of individual resources.
+The app checks approximately every 30 seconds when configured and visible, deferring checks during synchronization where possible. It queries `sv_maxclients` without changing its value or restarting resources. These checks may appear in the FXServer console. The green indicator confirms the latest RCON response, not the state of individual resources.
 
 ## 6. Test the first deployment manually
 
 1. Start FXServer and make sure the configured resource is available.
 2. Keep **Automatic sync** disabled while testing.
-3. Click **Sync now** to check all repositories with **Monitor** enabled.
-4. Review the **Activity** panel. An up-to-date repository does not trigger RCON.
-5. To test RCON independently, click **Deploy only** on the desired repository.
-   This sends the following commands even if no Git update is available:
+3. Confirm that the RCON indicator is green if Auto deploy is enabled.
+4. Push a test commit that changes a tracked resource file from a different working copy.
+5. Click **Sync now** to check all monitored repositories, or **Sync resource** to check a single repository.
+6. If the update changes the tracked file tree and Auto deploy is enabled, CFX AutoPull sends:
 
    ```text
    refresh
    ensure example_resource
    ```
 
-6. Check the FXServer console to confirm that the resource started or restarted
-   without errors. A received RCON reply alone is not proof of successful startup.
+7. Inspect the FXServer console to confirm successful resource startup, then test in-game.
 
-**Deploy only** does not pull or validate the repository files. It operates on
-the configured server resource name, so verify that the name is correct.
+An up-to-date repository, an empty commit or an update with an unchanged final Git tree does not trigger a restart. There is no unconditional deploy button. If a deployment fails after Git updates, inspect the server and restart the intended resource manually from the server console when safe.
 
 ## 7. Enable automatic synchronization
 
@@ -182,13 +180,22 @@ the configured server resource name, so verify that the name is correct.
    monitored working copy.
 6. CFX AutoPull checks the remote, fetches the commit and performs a
    fast-forward-only update if the local working copy is clean.
-7. If the commit actually changes local HEAD and Auto deploy is enabled,
+7. If the update changes the tracked file tree and Auto deploy is enabled,
    CFX AutoPull sends `refresh`, then `ensure <resource>`.
 8. Inspect the Activity panel and FXServer console, then test in-game.
 
 To pause scheduled checks, uncheck **Automatic sync**. An operation already
-running may finish. Closing the application stops monitoring; this preview
-does not run as a background service or system tray application.
+running may finish. Minimizing the window keeps the scheduler running independently of the UI. Closing the application stops monitoring.
+
+### Launch with Windows
+
+Open **Settings** using the gear icon:
+
+- Enable **Start with Windows** to register CFX AutoPull for the current Windows user at sign-in.
+- Enable **Start minimized** to start in the taskbar when launched by Windows. This option is available only when Windows startup is enabled.
+- Keep **Automatic sync** enabled if you want repository monitoring to resume automatically.
+
+Both options are saved. Open the app from the taskbar to view its logs. RCON health checks resume when the window is visible. No administrator permissions are required for per-user startup registration. If you move the portable executable, disable and re-enable Windows startup to update its registered path. Disable Windows startup before removing the executable.
 
 ## 8. Troubleshooting
 
@@ -207,18 +214,17 @@ See the [FAQ](FAQ.md) for additional answers.
 | No resource manifest found | Point the repository at the correct FXServer resource root. |
 | Invalid resource name | Use letters, digits, underscores or hyphens; enter the exact resource name. |
 | No RCON response | Check the endpoint, UDP port, password, firewall and server status. |
-| Git updated, RCON unconfirmed | Inspect the server console; use Deploy only to retry after fixing the issue. |
-| Git up to date but resource not restarted | Expected behavior; use Deploy only if a manual restart is needed. |
+| Git updated, RCON unconfirmed | Inspect the server console; restart the resource manually if appropriate. |
+| Git up to date but resource not restarted | Expected behavior; no new tracked file changes were applied. |
 
-Avoid pressing **Deploy only** repeatedly when RCON times out: the first command
-may already have executed even if its response was lost.
+Avoid repeating a restart after an RCON timeout without checking the server console: the command may already have executed.
 
 ## 9. Update or remove CFX AutoPull
 
 To update, close the application, download the new official executable, verify
 its checksum and replace the old executable. Review the new release notes.
 
-To remove the portable application, close it and delete the executable.
+To remove the portable application, disable **Start with Windows**, close it and delete the executable.
 To also remove its saved settings, delete this directory after backing up any
 settings you want to keep:
 
@@ -234,8 +240,7 @@ Use the published Windows build for development workflows. See the release and C
 live FXServer integration and interactive UI testing are still pending.
 The current version supports multiple repositories but one RCON endpoint.
 There is no installer, remote file transfer, built-in NUI build, automatic
-application updater. Every new Git HEAD may
-trigger a restart, including documentation-only changes.
+application updater. Only a changed Git file tree may trigger a restart, including changes to documentation tracked in that resource repository.
 
 Use a development server, not a production server with active players.
 

@@ -4,7 +4,7 @@
 
 # CFX AutoPull
 
-**Push. Pull. Play.**
+**Push, Pull, Test.**
 
 A lightweight native Rust desktop companion for FiveM and RedM developers.
 
@@ -47,7 +47,9 @@ No Electron, Node.js or browser-based runtime is required.
 flowchart LR
     A["New remote commit"] --> B["CFX AutoPull"]
     B --> C["Safe Git update"]
-    C --> D["RCON: refresh"]
+    C --> F{"Files changed?"}
+    F -->|Yes, auto deploy enabled| D["RCON: refresh"]
+    F -->|No| G["No restart"]
     D --> E["RCON: ensure resource"]
 ```
 
@@ -59,7 +61,9 @@ RCON deployment is optional. No remote file transfer is performed.
 | :--- | :--- |
 | Automatic synchronization | Monitor multiple existing local repositories at configurable intervals. |
 | Safe Git updates | Fast-forward only; skip dirty worktrees, unexpected branches and divergent histories. |
-| RCON deployment | Send `refresh` and `ensure` after a successful update, or deploy manually. |
+| RCON deployment | Send `refresh` and `ensure` only when a successful Git update changes tracked files and Auto deploy is enabled. |
+| Windows startup | Optional launch at sign-in and start minimized in the taskbar. |
+| Background monitoring | Continue automatic synchronization while minimized without relying on UI frames. |
 | Persistent settings | Remember repository paths, branches, resources, server endpoint and preferences. |
 | Protected credentials | Store RCON passwords with Windows DPAPI for the current Windows user. |
 | Native interface | Rust desktop application with light and dark themes. |
@@ -104,8 +108,9 @@ the portable application. Git or GitHub Desktop is required for synchronization.
 2. Clone your resource into the directory used by FXServer.
 3. Enable RCON on your development server if automatic deployment is desired.
 4. Add the repository root, branch and exact resource name in CFX AutoPull.
-5. Configure the RCON endpoint and password, then test with **Sync now** and **Deploy only**.
+5. Configure the RCON endpoint and password, then test with the RCON status indicator and **Sync now**.
 6. Enable **Automatic sync** when the configuration is working.
+7. Optionally enable **Start with Windows** and **Start minimized** in Settings.
 
 For detailed instructions, examples and troubleshooting, read the
 [installation guide](INSTALL.md).

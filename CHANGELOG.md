@@ -10,6 +10,25 @@ Release notes and development history.
 
 ---
 
+## v0.2.2 — Development release
+
+### Interface
+- Expand the activity console to the full panel width with a non-overlay scrollbar and wrapped messages.
+- Remove the studio label from the main header and retain attribution in Credits.
+- Update the slogan to **Push, Pull, Test.** and add a brief opening transition.
+
+### Windows and performance
+- Add persistent Start with Windows and dependent Start minimized options.
+- Keep automatic monitoring independent of GUI rendering, including when minimized.
+- Prevent duplicate application instances and cap queued activity messages.
+
+### Deployment
+- Run refresh and ensure only after an update changes the tracked file tree.
+- Replace unconditional deployment with per-resource synchronization.
+- Add tests for unchanged trees and unattended scheduling.
+
+**Commits:** [`367e484`](https://github.com/smdz-studios/cfx-autopull/commit/367e484cf846ea042fa9d4cf8e7dc9145ceecf20) · [`c76bf64`](https://github.com/smdz-studios/cfx-autopull/commit/c76bf642abd87a2177da24eafe86d87bba34e575)
+
 ## v0.2.1 — Development release
 
 ### Interface
@@ -24,7 +43,7 @@ Release notes and development history.
 - Invalidate stale connection results when the endpoint or password changes.
 - Add tests for log tag parsing and authenticated UDP health checks.
 
-**Commits:** [`5b8b60d`](https://github.com/smdz-studios/cfx-autopull/commit/5b8b60d90c9a1047f9abf2dd748f3a02df438acf)
+**Commits:** [`5b8b60d`](https://github.com/smdz-studios/cfx-autopull/commit/5b8b60d90c9a1047f9abf2dd748f3a02df438acf) · [`9980bb1`](https://github.com/smdz-studios/cfx-autopull/commit/9980bb1bef6692b9a44fd995f9ee292c64527b8a) · [`c7bd17f`](https://github.com/smdz-studios/cfx-autopull/commit/c7bd17fb5faff70b437bb9cbab807370b106d6f7)
 
 ## v0.2.0 — Development release
 
