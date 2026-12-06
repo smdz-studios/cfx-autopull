@@ -6,6 +6,7 @@ pub struct App {
     config: Config,
     password: String,
     automatic: bool,
+    credits_open: bool,
     next: Instant,
     worker: Option<Receiver<Event>>,
     logs: VecDeque<String>,
@@ -18,7 +19,7 @@ impl App {
             Err(error) => (Config::default(), Some(error)),
         };
         cc.egui_ctx.set_visuals(if config.dark { egui::Visuals::dark() } else { egui::Visuals::light() });
-        let mut app = Self { config, password: String::new(), automatic: false, next: Instant::now(), worker: None, logs: VecDeque::new() };
+        let mut app = Self { config, password: String::new(), automatic: false, credits_open: false, next: Instant::now(), worker: None, logs: VecDeque::new() };
         if let Some(e) = error { app.log(format!("[ERROR] Configuration: {e}")); }
         app.log("[INFO] Ready. Add local repositories to begin.".into());
         app
@@ -90,6 +91,7 @@ impl eframe::App for App {
                     if ui.checkbox(&mut self.config.dark, "Dark mode").changed() {
                         ctx.set_visuals(if self.config.dark { egui::Visuals::dark() } else { egui::Visuals::light() });
                     }
+                    if ui.button("Credits").clicked() { self.credits_open = true; }
                     ui.label("SMDZ Studios");
                 });
             });
@@ -171,5 +173,42 @@ impl eframe::App for App {
             });
         });
         if let Some(mode) = action { self.start(mode, ctx); }
+        if self.credits_open {
+            let mut open = self.credits_open;
+            egui::Window::new("Credits")
+                .open(&mut open)
+                .collapsible(false)
+                .resizable(false)
+                .default_width(360.0)
+                .anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO)
+                .show(ctx, |ui| {
+                    ui.vertical_centered(|ui| {
+                        ui.add_space(8.0);
+                        ui.heading("CFX AutoPull");
+                        ui.label(format!("Version {}", env!("CARGO_PKG_VERSION")));
+                        ui.add_space(8.0);
+                        ui.label("Developed and maintained by");
+                        ui.heading("SMDZ Studios");
+                        ui.label("Push. Pull. Play.");
+                    });
+                    ui.add_space(12.0);
+                    ui.separator();
+                    ui.add_space(6.0);
+                    ui.label("Community & support");
+                    ui.hyperlink_to("Join our Discord", "https://discord.gg/6HPcHR4N8m");
+                    ui.add_space(6.0);
+                    ui.label("FiveM & RedM resources");
+                    ui.hyperlink_to("Visit our official store", "https://smdz-studios.tebex.io/");
+                    ui.add_space(6.0);
+                    ui.hyperlink_to("Official website", "https://smdzstudios.com/");
+                    ui.hyperlink_to("GitHub repository", "https://github.com/smdz-studios/cfx-autopull");
+                    ui.add_space(10.0);
+                    ui.separator();
+                    ui.small("Copyright © 2026 SMDZ Studios. All rights reserved.");
+                    ui.small("Proprietary freeware. Not affiliated with Cfx.re or Rockstar Games.");
+                    ui.add_space(6.0);
+                });
+            self.credits_open = open;
+        }
     }
 }
