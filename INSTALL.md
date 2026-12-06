@@ -1,7 +1,21 @@
-# Installation and usage
+<div align="center">
 
-This guide covers CFX AutoPull v0.1.2 Developer Preview for Windows x64.
+# Installation & usage
+
+From download to your first automatic deployment.
+
+[Home](README.md) · [Installation](INSTALL.md) · [Changelog](CHANGELOG.md) · [Support](SUPPORT.md) · [Security](SECURITY.md)
+
+</div>
+
+---
+
+This guide covers CFX AutoPull v0.1.3 Developer Preview for Windows x64.
 No installer or Rust development tools are required.
+
+## Quick navigation
+
+[Requirements](#1-check-the-requirements) · [Download](#2-download-and-open-the-application) · [Git setup](#3-prepare-the-local-git-repository) · [RCON](#4-enable-rcon-on-fxserver) · [Configuration](#5-configure-cfx-autopull) · [Manual test](#6-test-the-first-deployment-manually) · [Automation](#7-enable-automatic-synchronization) · [Troubleshooting](#8-troubleshooting)
 
 ## 1. Check the requirements
 
@@ -17,8 +31,8 @@ machines or run CFX AutoPull on the Windows server itself.
 
 ## 2. Download and open the application
 
-1. Open the [official release page](https://github.com/smdz-studios/cfx-autopull/releases/tag/v0.1.2).
-2. Under **Assets**, download [CFX-AutoPull-Portable.exe](https://github.com/smdz-studios/cfx-autopull/releases/download/v0.1.2/CFX-AutoPull-Portable.exe).
+1. Open the [official release page](https://github.com/smdz-studios/cfx-autopull/releases).
+2. Under **Assets** of the desired published version, download **CFX-AutoPull-Portable.exe**.
 3. Optionally download `SHA256SUMS.txt` and `LICENSE.txt` from the same release.
 4. Move the executable to a permanent folder, for example `C:\Tools\CFX-AutoPull\`.
 5. To verify the download, open PowerShell in that folder and run:
@@ -105,7 +119,7 @@ Keep it in a local server configuration excluded from version control.
 
 5. Leave **Auto deploy** unchecked if you only want to update the Git files.
 6. Repeat for each additional repository if needed.
-7. Select your preferred language from **Language** in the header. The interface updates immediately and the preference is saved automatically. Technical activity logs remain in English.
+7. Click the gear icon at the top right to open **Settings**, then choose your preferred language from the flag list. Theme and Credits are also available there. The interface updates immediately and the preference is saved automatically. Technical activity logs remain in English.
 8. Settings are saved automatically after editing. **Save settings** can also
    be used to save immediately.
 
@@ -214,4 +228,12 @@ Include the app version, steps to reproduce and sanitized Activity logs.
 Never include credentials, access tokens or sensitive server details.
 See [SECURITY.md](SECURITY.md) for private vulnerability reporting.
 
-Copyright © 2026 SMDZ Studios. See [LICENSE](LICENSE).
+---
+
+<div align="center">
+
+**SMDZ Studios** · [Website](https://smdzstudios.com/) · [Discord](https://discord.gg/6HPcHR4N8m) · [Store](https://smdz-studios.tebex.io/)
+
+<sub>Copyright © 2026 SMDZ Studios. All rights reserved.</sub>
+
+</div>

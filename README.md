@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/docs/banner.svg" alt="CFX AutoPull — SMDZ Studios" width="100%">
+
 # CFX AutoPull
 
 **Push. Pull. Play.**
@@ -17,6 +19,15 @@ A lightweight native Rust desktop companion for FiveM and RedM developers.
 ---
 
 ## Overview
+
+<table>
+<tr>
+<td width="33%" align="center"><strong>Native Rust</strong><br><sub>No browser runtime</sub></td>
+<td width="33%" align="center"><strong>Windows x64</strong><br><sub>Portable executable</sub></td>
+<td width="33%" align="center"><strong>FiveM &amp; RedM</strong><br><sub>Git + RCON workflow</sub></td>
+</tr>
+</table>
+
 
 CFX AutoPull automates the repetitive work between publishing a Git commit and
 testing a resource in-game. It monitors existing local Git repositories, applies
@@ -58,7 +69,18 @@ RCON deployment is optional. No remote file transfer is performed.
 The v0.1.2 update adds a language selector with automatic preference persistence.
 It is available in English, Spanish, German, French, Portuguese (Portugal and
 Brazil), Italian, Dutch, Polish, Turkish and Russian. Technical logs remain in
-English. See Releases for the availability of this update.
+English. The v0.1.3 update moves language, theme and credits into a unified Settings panel with embedded SVG flags. See Releases for published builds.
+
+## Languages
+
+| | Language | | Language |
+| :---: | :--- | :---: | :--- |
+| <img src="assets/flags/gb.svg" width="24" alt="UK"> | English | <img src="assets/flags/es.svg" width="24" alt="Spain"> | Español |
+| <img src="assets/flags/de.svg" width="24" alt="Germany"> | Deutsch | <img src="assets/flags/fr.svg" width="24" alt="France"> | Français |
+| <img src="assets/flags/pt.svg" width="24" alt="Portugal"> | Português | <img src="assets/flags/br.svg" width="24" alt="Brazil"> | Português (Brasil) |
+| <img src="assets/flags/it.svg" width="24" alt="Italy"> | Italiano | <img src="assets/flags/nl.svg" width="24" alt="Netherlands"> | Nederlands |
+| <img src="assets/flags/pl.svg" width="24" alt="Poland"> | Polski | <img src="assets/flags/tr.svg" width="24" alt="Türkiye"> | Türkçe |
+| <img src="assets/flags/ru.svg" width="24" alt="Russia"> | Русский | | |
 
 ## Download
 

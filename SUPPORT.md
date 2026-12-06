@@ -1,22 +1,15 @@
+<div align="center">
+
 # Support
 
-Need help with CFX AutoPull? Start with the documentation and use the official
-support channels below.
+Official help and community channels.
 
-| Topic | Resource |
-| :--- | :--- |
-| Download and update | [GitHub Releases](https://github.com/smdz-studios/cfx-autopull/releases) |
-| Setup and troubleshooting | [Installation guide](INSTALL.md) |
-| Bugs and suggestions | [GitHub Issues](https://github.com/smdz-studios/cfx-autopull/issues) |
-| Community and questions | [Official Discord](https://discord.gg/6HPcHR4N8m) |
-| Vulnerabilities | [Security policy](SECURITY.md) |
+[Home](README.md) · [Installation](INSTALL.md) · [Changelog](CHANGELOG.md) · ---
 
-Include the version, Windows version, reproduction steps and sanitized activity
-logs in bug reports. Never share credentials, tokens or private server details.
+<div align="center">
 
-CFX AutoPull is a developer preview. See the changelog and release notes for
-known limitations.
+**SMDZ Studios** · [Website](https://smdzstudios.com/) · [Discord](https://discord.gg/6HPcHR4N8m) · [Store](https://smdz-studios.tebex.io/)
 
-[Website](https://smdzstudios.com/) · [Official store](https://smdz-studios.tebex.io/)
+<sub>Copyright © 2026 SMDZ Studios. All rights reserved.</sub>
 
-Copyright © 2026 SMDZ Studios. All rights reserved.
+</div>
