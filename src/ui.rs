@@ -61,6 +61,7 @@ pub struct App {
     discovered: Vec<Repository>,
     discovery_open: bool,
     health: crate::health::Health,
+    health_log: crate::log_view::HealthLog,
     updates: crate::updates::Checker,
     tray: Option<crate::tray::Tray>,
     hidden: bool,
@@ -95,8 +96,13 @@ impl App {
             saved_config: config.clone(), saved_password: password.clone(),
             config, password, save_at: None, save_blocked: error.is_some(),
             credential_unavailable: credential_error.is_some(), credits_open: false, settings_open: false, settings_page: 0, tutorial,
-            runtime, minimize_on_launch, exiting: false, opening: None, logs: VecDeque::new(), log_filter: "All", log_search: String::new(), discovery: None, discovered: Vec::new(), discovery_open: false, health: crate::health::Health::new(), updates: crate::updates::Checker::new(), tray, hidden: false,
+            runtime, minimize_on_launch, exiting: false, opening: None, logs: VecDeque::new(), log_filter: "All", log_search: String::new(), discovery: None, discovered: Vec::new(), discovery_open: false, health: crate::health::Health::new(), health_log: crate::log_view::HealthLog::default(), updates: crate::updates::Checker::new(), tray, hidden: false,
         };
+        let language = app.config.language;
+        let t = |key| language.text(key);
+        app.log(format!("[INFO] CFX AutoPull v{} | Windows x64 | SMDZ Studios", env!("CARGO_PKG_VERSION")));
+        app.log(format!("[INFO] {}", t("startup.begin")));
+        if error.is_none() { app.log(format!("[OK] {}", t("startup.config"))); }
         if let Some(e) = error {
             app.log(format!("[ERROR] Configuration: {e}. Automatic saving is disabled to protect the existing file. Use Save settings to replace it explicitly."));
         }
@@ -105,7 +111,13 @@ impl App {
             app.log(format!("[WARN] {e}. Enter the password again; monitoring is paused."));
         }
         if let Some(e) = tray_error { app.log(format!("[WARN] Tray unavailable; using taskbar: {e}")); }
-        app.log("[INFO] Ready. Add local repositories to begin.".into());
+        let git_available = crate::git::executable().is_ok();
+        app.log(format!("[{}] Git: {}", if git_available { "OK" } else { "WARN" }, t(if git_available { "startup.git_found" } else { "startup.git_missing" })));
+        app.log(format!("[INFO] {}: {} | {}: {} | {}: {}", t("Repositories"), app.config.repositories.len(), t("Monitor"), app.config.repositories.iter().filter(|repo| repo.enabled).count(), t("Auto deploy"), app.config.repositories.iter().filter(|repo| repo.enabled && repo.deploy).count()));
+        app.log(format!("[INFO] {}: {} | {}: {}", t("Automatic sync"), t(if app.config.automatic { "Enabled" } else { "Disabled" }), t("Interval (seconds)"), app.config.interval.clamp(5, 3600)));
+        app.log(format!("[INFO] {}: {} | {}: {}", t("Start with Windows"), t(if app.config.start_with_windows { "Enabled" } else { "Disabled" }), t("Start minimized"), t(if app.config.start_with_windows && app.config.start_minimized { "Enabled" } else { "Disabled" })));
+        app.health.retry(&app.config.endpoint, &app.password);
+        app.log(format!("[INFO] {}", t("startup.ready")));
         app
     }
 
@@ -147,6 +159,13 @@ impl App {
                 self.log(format!("[ERROR] Save failed: {e}"));
                 self.save_at = Some(Instant::now() + Duration::from_secs(5));
             }
+        }
+    }
+
+    fn update_health(&mut self, ctx: &egui::Context) {
+        self.health.update(ctx, &self.config.endpoint, &self.password, self.runtime.busy());
+        if let Some(message) = self.health_log.observe(self.health.status, self.health.detail, self.config.language) {
+            self.log(message);
         }
     }
 
@@ -230,6 +249,7 @@ impl eframe::App for App {
             self.hide_window(ctx);
             return;
         }
+        self.update_health(ctx);
         if self.minimize_on_launch {
             self.minimize_on_launch = false;
             self.hide_window(ctx);
@@ -250,7 +270,6 @@ impl eframe::App for App {
         let show_tooltips = self.config.show_tooltips;
         let t = |key: &'static str| language.text(key);
         let busy = self.runtime.busy();
-        self.health.update(ctx, &self.config.endpoint, &self.password, busy);
         self.updates.update(ctx, self.config.check_updates);
         let mut action = None;
         let mut targets = [None; crate::tutorial::STEPS];

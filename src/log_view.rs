@@ -66,3 +66,44 @@ mod tests {
         assert_eq!(tag("[ERROR"), None);
     }
 }
+
+#[derive(Default)]
+pub struct HealthLog {
+    last: Option<(crate::health::Status, Option<&'static str>)>,
+}
+
+impl HealthLog {
+    pub fn observe(&mut self, status: crate::health::Status, detail: Option<&'static str>, language: crate::i18n::Language) -> Option<String> {
+        use crate::health::Status;
+        let state = (status, detail);
+        if self.last == Some(state) { return None; }
+        self.last = Some(state);
+        let tag = match status {
+            Status::Connected => "OK",
+            Status::Disconnected | Status::InvalidConfiguration | Status::AuthenticationRejected | Status::ServerDisabled => "WARN",
+            _ => "RCON",
+        };
+        let mut line = format!("[{tag}] RCON: {}", language.text(status.label()));
+        if let Some(detail) = detail {
+            line.push_str(" | ");
+            line.push_str(language.text(detail));
+        }
+        Some(line)
+    }
+}
+
+#[cfg(test)]
+mod health_log_tests {
+    use super::*;
+    use crate::{health::Status, i18n::Language};
+
+    #[test]
+    fn logs_only_changes_and_uses_actual_result() {
+        let mut log = HealthLog::default();
+        assert_eq!(log.observe(Status::Checking, None, Language::En).as_deref(), Some("[RCON] RCON: Checking RCON"));
+        assert!(log.observe(Status::Checking, None, Language::En).is_none());
+        assert_eq!(log.observe(Status::Connected, None, Language::Es).as_deref(), Some("[OK] RCON: RCON verificado"));
+        assert!(log.observe(Status::Connected, None, Language::Es).is_none());
+        assert!(log.observe(Status::AuthenticationRejected, None, Language::En).unwrap().starts_with("[WARN]"));
+    }
+}

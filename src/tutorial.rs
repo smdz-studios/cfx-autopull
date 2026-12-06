@@ -154,6 +154,7 @@ mod tests {
             for key in TEXTS {
                 assert_ne!(language.text(key), key);
                 assert!(!language.text(key).is_empty());
+                assert!(!language.text(key).contains(['→', '←', 'ⓘ', '✓', '⚠', '□', '�']));
                 if language != Language::En { assert_ne!(language.text(key), Language::En.text(key)); }
             }
         }
