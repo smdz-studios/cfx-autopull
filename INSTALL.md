@@ -1,6 +1,6 @@
 # Installation and usage
 
-This guide covers CFX AutoPull v0.1.0 Developer Preview for Windows x64.
+This guide covers CFX AutoPull v0.1.1 Developer Preview for Windows x64.
 No installer or Rust development tools are required.
 
 ## 1. Check the requirements
@@ -17,8 +17,8 @@ machines or run CFX AutoPull on the Windows server itself.
 
 ## 2. Download and open the application
 
-1. Open the [official release page](https://github.com/smdz-studios/cfx-autopull/releases/tag/v0.1.0).
-2. Under **Assets**, download [CFX-AutoPull-Portable.exe](https://github.com/smdz-studios/cfx-autopull/releases/download/v0.1.0/CFX-AutoPull-Portable.exe).
+1. Open the [official release page](https://github.com/smdz-studios/cfx-autopull/releases/tag/v0.1.1).
+2. Under **Assets**, download [CFX-AutoPull-Portable.exe](https://github.com/smdz-studios/cfx-autopull/releases/download/v0.1.1/CFX-AutoPull-Portable.exe).
 3. Optionally download `SHA256SUMS.txt` and `LICENSE.txt` from the same release.
 4. Move the executable to a permanent folder, for example `C:\Tools\CFX-AutoPull\`.
 5. To verify the download, open PowerShell in that folder and run:
@@ -105,11 +105,23 @@ Keep it in a local server configuration excluded from version control.
 
 5. Leave **Auto deploy** unchecked if you only want to update the Git files.
 6. Repeat for each additional repository if needed.
-7. Click **Save settings** after entering the repository details.
+7. Settings are saved automatically after editing. **Save settings** can also
+   be used to save immediately.
 
-The endpoint, repositories, interval and theme are stored locally. The RCON
-password and the automatic sync switch are session-only. Re-enter the password
-and enable automatic sync each time you open the program.
+The endpoint, repositories, interval, theme and Automatic sync switch are
+remembered across application restarts. The RCON password is encrypted by
+Windows DPAPI for the current Windows user and stored in the local configuration,
+not as plaintext. It cannot normally be decrypted under another Windows account
+or on another machine. Changing the server endpoint clears the previous password;
+enter the correct password for the new server. Clear the password field to
+remove the saved credential. A failed credential recovery pauses automatic
+monitoring until you configure the password again. Existing v0.1.0 settings
+remain compatible.
+
+If Automatic sync was enabled, monitoring resumes when the application opens.
+Disable it before closing if you do not want automatic deployment on the next launch.
+If a configuration file cannot be read, automatic saving is disabled to avoid
+overwriting it; back up the original before using Save settings to replace it.
 
 ## 6. Test the first deployment manually
 
@@ -187,11 +199,11 @@ This does not delete your Git repositories or FXServer resources.
 
 ## 10. Current limitations and support
 
-This is a developer preview. Windows compilation and automated tests passed;
+This is a developer preview. See the release and CI results for build validation;
 live FXServer integration and interactive UI testing are still pending.
 The current version supports multiple repositories but one RCON endpoint.
 There is no installer, remote file transfer, built-in NUI build, automatic
-application updater or persistent RCON password. Every new Git HEAD may
+application updater. Every new Git HEAD may
 trigger a restart, including documentation-only changes.
 
 Use a development server, not a production server with active players.

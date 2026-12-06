@@ -54,7 +54,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force package | Out-Null
           Copy-Item target/release/cfx-autopull.exe package/CFX-AutoPull-Portable.exe
-          Copy-Item LICENSE,README.md,CHANGELOG.md,Cargo.lock package/
+          Copy-Item LICENSE,README.md,INSTALL.md,CHANGELOG.md,Cargo.lock package/
           $hash = (Get-FileHash package/CFX-AutoPull-Portable.exe -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  CFX-AutoPull-Portable.exe" | Set-Content -Encoding ascii package/SHA256SUMS.txt
       - name: Upload Windows portable

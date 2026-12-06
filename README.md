@@ -7,12 +7,12 @@ CFX AutoPull is proprietary freeware; see [LICENSE](LICENSE).
 
 ## Status
 
-Version 0.1.0 Developer Preview is available for Windows x64. Windows compilation
-and automated tests passed; live FXServer and interactive UI testing are pending.
+CFX AutoPull is available as a Windows x64 Developer Preview. See Releases for
+published builds. Live FXServer and interactive UI testing are pending.
 
 ## Download and installation
 
-- [Download the official release](https://github.com/smdz-studios/cfx-autopull/releases/tag/v0.1.0)
+- [Download the official release](https://github.com/smdz-studios/cfx-autopull/releases)
 - [Step-by-step installation and usage guide](INSTALL.md)
 
 ## Initial functionality
@@ -31,8 +31,10 @@ directory). Remote file transfer is not included. Use a development server.
 
 Enable RCON in server.cfg with a strong password. Use localhost or a private
 network/VPN: the RCON protocol sends credentials unencrypted. Configure the
-server endpoint and password in the app. Passwords are not written to disk.
-Automatic monitoring and resource deployment are opt-in.
+server endpoint and password in the app. Settings are saved automatically and
+RCON credentials are encrypted using Windows DPAPI for the current Windows user.
+Automatic monitoring and resource deployment are opt-in; the monitoring switch
+is remembered and resumes when the application is reopened.
 
 RCON replies are not a guarantee that a resource started successfully. If
 Git updates but RCON fails, inspect the server and use Deploy only to retry.
