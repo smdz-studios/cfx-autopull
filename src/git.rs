@@ -66,6 +66,13 @@ fn run(exe: &Path, path: &Path, args: &[&str]) -> Result<String, String> {
     Ok(String::from_utf8_lossy(&bytes).trim().to_owned())
 }
 
+pub fn inspect(exe: &Path, path: &Path) -> Result<(String, String, String), String> {
+    let branch = run(exe, path, &["branch", "--show-current"])?;
+    let commit = run(exe, path, &["log", "-1", "--format=%h%n%s"])?;
+    let (hash, subject) = commit.split_once('\n').unwrap_or((&commit, ""));
+    Ok((branch, hash.to_owned(), subject.chars().take(180).collect()))
+}
+
 pub fn valid_branch(value: &str) -> bool {
     !value.is_empty() && !value.starts_with('-') && !value.starts_with('/')
         && !value.contains("..") && value.bytes().all(|b| b.is_ascii_alphanumeric() || b"-_./".contains(&b))

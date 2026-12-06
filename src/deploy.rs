@@ -4,7 +4,15 @@ use std::{collections::HashSet, path::Path};
 #[derive(Clone, Copy)]
 pub enum Mode { Sync, SyncOne(usize) }
 
-pub fn run(config: Config, password: String, mode: Mode, mut emit: impl FnMut(String)) {
+#[derive(Clone, Debug)]
+pub struct Report {
+    pub state: &'static str,
+    pub commit: String,
+    pub subject: String,
+    pub checked: String,
+}
+
+pub fn run(config: Config, password: String, mode: Mode, mut emit: impl FnMut(String), mut report: impl FnMut(String, Report)) {
     let exe = match git::executable() {
         Ok(exe) => exe,
         Err(e) => { emit(format!("[ERROR] {e}")); return; }
@@ -43,7 +51,15 @@ pub fn run(config: Config, password: String, mode: Mode, mut emit: impl FnMut(St
             }
         }
         let name = if repo.resource.is_empty() { &repo.path } else { &repo.resource };
-        match git::sync(&exe, &root, &repo.branch) {
+        let result = git::sync(&exe, &root, &repo.branch);
+        let state = match &result {
+            Ok(git::SyncResult::UpToDate) => "Up to date",
+            Ok(git::SyncResult::SameTree | git::SyncResult::Updated) => "Updated",
+            Err(_) => "Check activity",
+        };
+        let (_, commit, subject) = git::inspect(&exe, &root).unwrap_or_default();
+        report(repo.path.clone(), Report { state, commit, subject, checked: chrono::Local::now().format("%H:%M:%S").to_string() });
+        match result {
             Ok(git::SyncResult::UpToDate) => emit(format!("[GIT] {name}: up to date")),
             Ok(git::SyncResult::SameTree) => emit(format!("[GIT] {name}: updated history; no file changes")),
             Ok(git::SyncResult::Updated) => {

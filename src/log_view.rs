@@ -1,6 +1,6 @@
 use eframe::egui;
 
-fn tag(line: &str) -> Option<(&str, &str)> {
+pub fn tag(line: &str) -> Option<(&str, &str)> {
     let end = line.strip_prefix('[')?.find(']')? + 2;
     let (tag, rest) = line.split_at(end);
     match tag {
@@ -9,11 +9,25 @@ fn tag(line: &str) -> Option<(&str, &str)> {
     }
 }
 
-pub fn show(ui: &mut egui::Ui, line: &str) {
+pub struct Entry {
+    pub time: String,
+    pub message: String,
+}
+
+impl Entry {
+    pub fn new(message: String) -> Self {
+        Self { time: chrono::Local::now().format("%Y-%m-%d %H:%M:%S").to_string(), message }
+    }
+    pub fn display(&self) -> String { format!("{} {}", self.time, self.message) }
+}
+
+pub fn show(ui: &mut egui::Ui, entry: &Entry) {
+    let line = &entry.message;
     let dark = ui.visuals().dark_mode;
     let foreground = ui.visuals().text_color();
     let font = egui::TextStyle::Monospace.resolve(ui.style());
     let mut job = egui::text::LayoutJob::default();
+    job.append(&format!("{}  ", entry.time), 0.0, egui::TextFormat { font_id: font.clone(), color: ui.visuals().weak_text_color(), ..Default::default() });
     if let Some((tag, rest)) = tag(line) {
         let color = match (tag, dark) {
             ("[ERROR]", true) => egui::Color32::from_rgb(248, 113, 113),

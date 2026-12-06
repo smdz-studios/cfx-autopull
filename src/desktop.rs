@@ -32,3 +32,65 @@ pub fn open_repository(path: &Path) -> Result<(), String> {
     arg.push(path);
     Command::new(exe).arg(arg).spawn().map(|_| ()).map_err(|e| e.to_string())
 }
+
+#[cfg(windows)]
+pub fn save_log(text: &str) -> Result<(), String> {
+    if let Some(path) = rfd::FileDialog::new().set_file_name("CFX-AutoPull-Activity.txt").add_filter("Text", &["txt"]).save_file() {
+        std::fs::write(path, text).map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+#[cfg(not(windows))]
+pub fn save_log(_: &str) -> Result<(), String> { Err("File dialog unavailable".into()) }
+
+#[cfg(windows)]
+pub fn online() -> bool {
+    #[link(name = "wininet")]
+    extern "system" { fn InternetGetConnectedState(flags: *mut u32, reserved: u32) -> i32; }
+    let mut flags = 0;
+    unsafe { InternetGetConnectedState(&mut flags, 0) != 0 }
+}
+#[cfg(not(windows))]
+pub fn online() -> bool { true }
+
+pub fn discover(root: Option<PathBuf>) -> Vec<crate::config::Repository> {
+    use std::collections::{HashSet, VecDeque};
+    let mut queue = VecDeque::new();
+    if let Some(root) = root { queue.push_back((root, 0)); }
+    else if let Some(home) = std::env::var_os("USERPROFILE") {
+        let home = PathBuf::from(home);
+        for root in [home.join("Documents/GitHub"), home.join("OneDrive/Documents/GitHub"), home.join("Documents")] {
+            if root.is_dir() { queue.push_back((root, 0)); }
+        }
+    }
+    let Ok(exe) = crate::git::executable() else { return Vec::new(); };
+    let mut visited = HashSet::new();
+    let mut result = Vec::new();
+    while let Some((path, depth)) = queue.pop_front() {
+        if visited.len() >= 2500 || result.len() >= 200 { break; }
+        let Ok(path) = path.canonicalize() else { continue; };
+        if !visited.insert(path.clone()) { continue; }
+        if path.join(".git").exists() {
+            if let Ok((branch, _, _)) = crate::git::inspect(&exe, &path) {
+                if crate::git::valid_branch(&branch) {
+                    let display = path.to_string_lossy();
+                    let name = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
+                    result.push(crate::config::Repository { path: display.strip_prefix(r"\\?\").unwrap_or(&display).to_owned(), branch, resource: name, enabled: false, deploy: false });
+                }
+            }
+            continue;
+        }
+        if depth >= 5 { continue; }
+        for item in std::fs::read_dir(&path).into_iter().flatten().flatten() {
+            if queue.len() >= 2500 { break; }
+            if item.file_type().is_ok_and(|t| t.is_dir() && !t.is_symlink()) {
+                let name = item.file_name().to_string_lossy().into_owned();
+                if !name.starts_with('.') && !matches!(name.as_str(), "node_modules" | "target" | "AppData" | "cache" | "dist") {
+                    queue.push_back((item.path(), depth + 1));
+                }
+            }
+        }
+    }
+    result.sort_by(|a,b| a.path.cmp(&b.path));
+    result
+}

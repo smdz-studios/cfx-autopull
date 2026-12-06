@@ -52,7 +52,12 @@ pub struct App {
     minimize_on_launch: bool,
     exiting: bool,
     opening: Option<Instant>,
-    logs: VecDeque<String>,
+    logs: VecDeque<crate::log_view::Entry>,
+    log_filter: &'static str,
+    log_search: String,
+    discovery: Option<std::sync::mpsc::Receiver<Vec<Repository>>>,
+    discovered: Vec<Repository>,
+    discovery_open: bool,
     health: crate::health::Health,
     updates: crate::updates::Checker,
     tray: Option<crate::tray::Tray>,
@@ -87,7 +92,7 @@ impl App {
             saved_config: config.clone(), saved_password: password.clone(),
             config, password, save_at: None, save_blocked: error.is_some(),
             credential_unavailable: credential_error.is_some(), credits_open: false, settings_open: false,
-            runtime, minimize_on_launch, exiting: false, opening: None, logs: VecDeque::new(), health: crate::health::Health::new(), updates: crate::updates::Checker::new(), tray, hidden: false,
+            runtime, minimize_on_launch, exiting: false, opening: None, logs: VecDeque::new(), log_filter: "All", log_search: String::new(), discovery: None, discovered: Vec::new(), discovery_open: false, health: crate::health::Health::new(), updates: crate::updates::Checker::new(), tray, hidden: false,
         };
         if let Some(e) = error {
             app.log(format!("[ERROR] Configuration: {e}. Automatic saving is disabled to protect the existing file. Use Save settings to replace it explicitly."));
@@ -102,7 +107,7 @@ impl App {
 
     fn log(&mut self, message: String) {
         if self.logs.len() >= 500 { self.logs.pop_front(); }
-        self.logs.push_back(message);
+        self.logs.push_back(crate::log_view::Entry::new(message));
     }
 
     fn save_settings(&mut self, explicit: bool) {
@@ -170,7 +175,10 @@ impl App {
     }
 
     fn poll(&mut self) {
-        for message in self.runtime.drain() { self.log(message); }
+        for entry in self.runtime.drain() {
+            if self.logs.len() >= 500 { self.logs.pop_front(); }
+            self.logs.push_back(entry);
+        }
     }
 
 }
@@ -240,6 +248,15 @@ impl eframe::App for App {
         self.health.update(ctx, &self.config.endpoint, &self.password, busy);
         self.updates.update(ctx, self.config.check_updates);
         let mut action = None;
+        let reports = self.runtime.reports();
+        let mut discover = None;
+        if let Some(rx) = &self.discovery {
+            match rx.try_recv() {
+                Ok(items) => { self.discovered = items; self.discovery = None; ctx.request_repaint(); },
+                Err(std::sync::mpsc::TryRecvError::Disconnected) => { self.discovery = None; },
+                Err(std::sync::mpsc::TryRecvError::Empty) => {},
+            }
+        }
         egui::TopBottomPanel::top("header").show(ctx, |ui| {
             ui.add_space(10.0);
             ui.horizontal(|ui| {
@@ -266,6 +283,17 @@ impl eframe::App for App {
             ui.horizontal(|ui| {
                 ui.heading(t("Activity"));
                 if ui.button(t("Clear")).help(show_tooltips, t("tip.clear")).clicked() { self.logs.clear(); }
+                if ui.button(t("Copy logs")).clicked() { ctx.copy_text(self.logs.iter().map(|e| e.display()).collect::<Vec<_>>().join("\n")); }
+                if ui.button(t("Export logs")).clicked() {
+                    if let Err(e) = crate::desktop::save_log(&self.logs.iter().map(|e| e.display()).collect::<Vec<_>>().join("\n")) { self.log(format!("[ERROR] {e}")); }
+                }
+            });
+            ui.horizontal_wrapped(|ui| {
+                for filter in ["All", "INFO", "OK", "GIT", "RCON", "WARN", "ERROR"] {
+                    ui.selectable_value(&mut self.log_filter, filter, t(filter));
+                }
+                ui.add(egui::TextEdit::singleline(&mut self.log_search).hint_text(t("Search logs")).desired_width(150.0));
+                ui.checkbox(&mut self.config.quiet_logs, t("Hide idle logs"));
             });
             ui.scope(|ui| {
                 ui.spacing_mut().scroll.floating = false;
@@ -275,7 +303,12 @@ impl eframe::App for App {
                     .animated(false)
                     .show(ui, |ui| {
                         ui.set_min_width(ui.available_width());
-                        for line in &self.logs { crate::log_view::show(ui, line); }
+                        let search = self.log_search.to_lowercase();
+                        for entry in &self.logs {
+                            if self.log_filter != "All" && crate::log_view::tag(&entry.message).map(|(tag, _)| tag.trim_matches(&['[', ']'][..])) != Some(self.log_filter) { continue; }
+                            if !search.is_empty() && !entry.message.to_lowercase().contains(&search) && !entry.time.contains(&search) { continue; }
+                            crate::log_view::show(ui, entry);
+                        }
                     });
             });
         });
@@ -332,26 +365,51 @@ impl eframe::App for App {
                 ui.horizontal(|ui| {
                     ui.heading(t("Repositories"));
                     if ui.button(t("+ Add repository")).help(show_tooltips, t("tip.add")).clicked() { self.config.repositories.push(Repository::default()); }
+                    if ui.button(t("Discover repositories")).clicked() { self.discovery_open = true; if self.discovery.is_none() { discover = Some(None); } }
                 });
                 let mut remove = None;
                 egui::ScrollArea::vertical().show(ui, |ui| {
                     for (i, repo) in self.config.repositories.iter_mut().enumerate() {
-                        ui.group(|ui| {
-                            ui.horizontal(|ui| {
-                                ui.checkbox(&mut repo.enabled, t("Monitor")).help(show_tooltips, t("tip.monitor"));
-                                ui.checkbox(&mut repo.deploy, t("Auto deploy")).help(show_tooltips, t("tip.deploy"));
-                                if ui.button(t("Sync resource")).help(show_tooltips, t("tip.one")).clicked() { action = Some(Mode::SyncOne(i)); }
-                                if ui.button(t("Remove")).help(show_tooltips, t("tip.remove")).clicked() { remove = Some(i); }
-                            });
-                            ui.horizontal(|ui| {
-                                ui.label(t("Local root")).help(show_tooltips, t("tip.root"));
-                                ui.add(egui::TextEdit::singleline(&mut repo.path).desired_width(f32::INFINITY)).help(show_tooltips, t("tip.root"));
-                            });
-                            ui.horizontal(|ui| {
-                                ui.label(t("Branch")).help(show_tooltips, t("tip.branch"));
-                                ui.text_edit_singleline(&mut repo.branch).help(show_tooltips, t("tip.branch"));
-                                ui.label(t("Resource")).help(show_tooltips, t("tip.resource"));
-                                ui.text_edit_singleline(&mut repo.resource).help(show_tooltips, t("tip.resource"));
+                        ui.push_id(i, |ui| {
+                            egui::Frame::group(ui.style()).inner_margin(egui::Margin::same(10)).show(ui, |ui| {
+                                ui.set_min_width(ui.available_width());
+                                ui.horizontal_wrapped(|ui| {
+                                    ui.strong(if repo.resource.is_empty() { t("Repository") } else { &repo.resource });
+                                    ui.small(&repo.branch);
+                                    if let Some(report) = reports.get(&repo.path) {
+                                        let color = if report.state == "Check activity" { ui.visuals().warn_fg_color } else { egui::Color32::from_rgb(34, 160, 85) };
+                                        ui.colored_label(color, t(report.state));
+                                    } else { ui.small(t("Not checked")); }
+                                });
+                                if let Some(report) = reports.get(&repo.path) {
+                                    ui.horizontal_wrapped(|ui| { ui.monospace(&report.commit); ui.label(&report.subject); });
+                                    ui.small(format!("{}: {}", t("Last check"), report.checked));
+                                }
+                                ui.horizontal_wrapped(|ui| {
+                                    ui.checkbox(&mut repo.enabled, t("Monitor")).help(show_tooltips, t("tip.monitor"));
+                                    ui.checkbox(&mut repo.deploy, t("Auto deploy")).help(show_tooltips, t("tip.deploy"));
+                                    if ui.button(t("Sync resource")).help(show_tooltips, t("tip.one")).clicked() { action = Some(Mode::SyncOne(i)); }
+                                    if ui.button("GitHub Desktop").clicked() { let _ = crate::desktop::open_repository(std::path::Path::new(&repo.path)); }
+                                });
+                                egui::CollapsingHeader::new(t("Repository settings")).default_open(repo.path.is_empty()).show(ui, |ui| {
+                                    ui.horizontal(|ui| {
+                                        ui.label(t("Local root")).help(show_tooltips, t("tip.root"));
+                                        if ui.button(t("Browse")).clicked() {
+                                            if let Some(path) = crate::desktop::pick_folder() {
+                                                repo.path = path.to_string_lossy().into_owned();
+                                                if repo.resource.is_empty() { repo.resource = path.file_name().unwrap_or_default().to_string_lossy().into_owned(); }
+                                            }
+                                        }
+                                        ui.add(egui::TextEdit::singleline(&mut repo.path).desired_width(f32::INFINITY)).help(show_tooltips, t("tip.root"));
+                                    });
+                                    ui.horizontal_wrapped(|ui| {
+                                        ui.label(t("Branch")).help(show_tooltips, t("tip.branch"));
+                                        ui.text_edit_singleline(&mut repo.branch).help(show_tooltips, t("tip.branch"));
+                                        ui.label(t("Resource")).help(show_tooltips, t("tip.resource"));
+                                        ui.text_edit_singleline(&mut repo.resource).help(show_tooltips, t("tip.resource"));
+                                        if ui.button(t("Remove")).help(show_tooltips, t("tip.remove")).clicked() { remove = Some(i); }
+                                    });
+                                });
                             });
                         });
                         ui.add_space(5.0);
@@ -363,6 +421,38 @@ impl eframe::App for App {
                 }
             });
         });
+        if self.discovery_open {
+            let mut open = self.discovery_open;
+            egui::Window::new(t("Discover repositories")).open(&mut open).default_width(620.0).show(ctx, |ui| {
+                ui.label(t("Search local Git folders"));
+                ui.horizontal(|ui| {
+                    if ui.add_enabled(self.discovery.is_none(), egui::Button::new(t("Scan default folders"))).clicked() { discover = Some(None); }
+                    if ui.add_enabled(self.discovery.is_none(), egui::Button::new(t("Browse"))).clicked() {
+                        if let Some(path) = crate::desktop::pick_folder() { discover = Some(Some(path)); }
+                    }
+                    if self.discovery.is_some() { ui.spinner(); }
+                });
+                egui::ScrollArea::vertical().max_height(380.0).show(ui, |ui| {
+                    for repo in &self.discovered {
+                        ui.horizontal_wrapped(|ui| {
+                            let exists = self.config.repositories.iter().any(|r| r.path.eq_ignore_ascii_case(&repo.path));
+                            if ui.add_enabled(!exists && !busy, egui::Button::new(t("Add"))).clicked() { self.config.repositories.push(repo.clone()); }
+                            ui.strong(&repo.resource);
+                            ui.small(&repo.branch);
+                            ui.small(&repo.path);
+                        });
+                    }
+                });
+            });
+            self.discovery_open = open;
+        }
+        if let Some(root) = discover {
+            let (tx, rx) = std::sync::mpsc::channel();
+            let repaint = ctx.clone();
+            self.discovery = Some(rx);
+            self.discovered.clear();
+            std::thread::spawn(move || { let _ = tx.send(crate::desktop::discover(root)); repaint.request_repaint(); });
+        }
         if self.settings_open {
             let mut open = self.settings_open;
             let mut show_credits = false;
