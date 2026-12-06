@@ -53,16 +53,47 @@ pub fn online() -> bool {
 #[cfg(not(windows))]
 pub fn online() -> bool { true }
 
+fn recent_desktop_paths() -> Vec<PathBuf> {
+    use std::io::{Read, Seek, SeekFrom};
+    let Some(appdata) = std::env::var_os("APPDATA") else { return Vec::new(); };
+    let folder = PathBuf::from(appdata).join("GitHub Desktop/logs");
+    let mut files: Vec<_> = std::fs::read_dir(folder).into_iter().flatten().flatten()
+        .filter(|entry| entry.file_type().is_ok_and(|t| t.is_file()))
+        .map(|entry| entry.path()).filter(|path| path.extension().is_some_and(|ext| ext == "log")).collect();
+    files.sort();
+    let mut paths = Vec::new();
+    for path in files.iter().rev().take(10) {
+        let Ok(mut file) = std::fs::File::open(path) else { continue; };
+        let Ok(length) = file.metadata().map(|m| m.len()) else { continue; };
+        if file.seek(SeekFrom::Start(length.saturating_sub(2 * 1024 * 1024))).is_err() { continue; }
+        let mut bytes = Vec::new();
+        if file.take(2 * 1024 * 1024).read_to_end(&mut bytes).is_err() { continue; }
+        for line in String::from_utf8_lossy(&bytes).lines() {
+            if let Some((_, rest)) = line.split_once("[AppStore] adding repository at ") {
+                if let Some(path) = rest.strip_suffix(" to store") {
+                    let path = PathBuf::from(path);
+                    if path.is_absolute() && path.join(".git").exists() { paths.push(path); }
+                    if paths.len() >= 500 { return paths; }
+                }
+            }
+        }
+    }
+    paths
+}
+
 pub fn discover(root: Option<PathBuf>) -> Vec<crate::config::Repository> {
     use std::collections::{HashSet, VecDeque};
     let mut queue = VecDeque::new();
     if let Some(root) = root { queue.push_back((root, 0)); }
-    else if let Some(home) = std::env::var_os("USERPROFILE") {
+    else {
+        for path in recent_desktop_paths() { queue.push_back((path, 0)); }
+        if let Some(home) = std::env::var_os("USERPROFILE") {
         let home = PathBuf::from(home);
         for root in [home.join("Documents/GitHub"), home.join("OneDrive/Documents/GitHub"), home.join("Documents")] {
             if root.is_dir() { queue.push_back((root, 0)); }
         }
     }
+        }
     let Ok(exe) = crate::git::executable() else { return Vec::new(); };
     let mut visited = HashSet::new();
     let mut result = Vec::new();

@@ -378,6 +378,7 @@ impl eframe::App for App {
                                 ui.horizontal_wrapped(|ui| {
                                     ui.strong(if repo.resource.is_empty() { t("Repository") } else { &repo.resource });
                                     ui.small(&repo.branch);
+                                    if busy { ui.small(t("Working...")); }
                                     if let Some(report) = reports.get(&repo.path) {
                                         let color = if report.state == "Check activity" { ui.visuals().warn_fg_color } else { egui::Color32::from_rgb(34, 160, 85) };
                                         ui.colored_label(color, t(report.state));
@@ -391,7 +392,7 @@ impl eframe::App for App {
                                     ui.checkbox(&mut repo.enabled, t("Monitor")).help(show_tooltips, t("tip.monitor"));
                                     ui.checkbox(&mut repo.deploy, t("Auto deploy")).help(show_tooltips, t("tip.deploy"));
                                     if ui.button(t("Sync resource")).help(show_tooltips, t("tip.one")).clicked() { action = Some(Mode::SyncOne(i)); }
-                                    if ui.button("GitHub Desktop").clicked() { if let Err(e) = crate::desktop::open_repository(std::path::Path::new(&repo.path)) { desktop_error = Some(e); } }
+                                    if ui.button("GitHub Desktop").help(show_tooltips, t("Open in GitHub Desktop")).clicked() { if let Err(e) = crate::desktop::open_repository(std::path::Path::new(&repo.path)) { desktop_error = Some(e); } }
                                 });
                                 egui::CollapsingHeader::new(t("Repository settings")).default_open(repo.path.is_empty()).show(ui, |ui| {
                                     ui.horizontal(|ui| {

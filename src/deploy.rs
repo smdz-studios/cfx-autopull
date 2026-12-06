@@ -1,5 +1,5 @@
 use crate::{config::Config, git, rcon};
-use std::{collections::HashSet, path::Path};
+use std::{collections::{HashSet, HashMap}, path::Path};
 
 #[derive(Clone, Copy)]
 pub enum Mode { Sync, SyncOne(usize) }
@@ -12,7 +12,7 @@ pub struct Report {
     pub checked: String,
 }
 
-pub fn run(config: Config, password: String, mode: Mode, mut emit: impl FnMut(String), mut report: impl FnMut(String, Report)) {
+pub fn run(config: Config, password: String, mode: Mode, cached: &HashMap<String, Report>, mut emit: impl FnMut(String), mut report: impl FnMut(String, Report)) {
     let exe = match git::executable() {
         Ok(exe) => exe,
         Err(e) => { emit(format!("[ERROR] {e}")); return; }
@@ -21,6 +21,8 @@ pub fn run(config: Config, password: String, mode: Mode, mut emit: impl FnMut(St
     for (index, repo) in config.repositories.iter().enumerate() {
         let selected = match mode { Mode::Sync => repo.enabled, Mode::SyncOne(wanted) => index == wanted };
         if !selected { continue; }
+        let prior = cached.get(&repo.path);
+        report(repo.path.clone(), Report { state: "Check activity", commit: prior.map(|r| r.commit.clone()).unwrap_or_default(), subject: prior.map(|r| r.subject.clone()).unwrap_or_default(), checked: chrono::Local::now().format("%H:%M:%S").to_string() });
         if repo.path.trim().is_empty() {
             emit("[WARN] Repository directory not configured; skipped".into());
             continue;
@@ -51,18 +53,25 @@ pub fn run(config: Config, password: String, mode: Mode, mut emit: impl FnMut(St
             }
         }
         let name = if repo.resource.is_empty() { &repo.path } else { &repo.resource };
-        let result = git::sync(&exe, &root, &repo.branch);
+        let result = git::sync_with_head(&exe, &root, &repo.branch);
         let state = match &result {
-            Ok(git::SyncResult::UpToDate) => "Up to date",
-            Ok(git::SyncResult::SameTree | git::SyncResult::Updated) => "Updated",
+            Ok((git::SyncResult::UpToDate, _)) => "Up to date",
+            Ok((git::SyncResult::SameTree | git::SyncResult::Updated, _)) => "Updated",
             Err(_) => "Check activity",
         };
-        let (_, commit, subject) = git::inspect(&exe, &root).unwrap_or_default();
+        let (commit, subject) = match &result {
+            Ok((_, head)) => {
+                if let Some(old) = prior.filter(|old| !old.commit.is_empty() && head.starts_with(&old.commit)) {
+                    (old.commit.clone(), old.subject.clone())
+                } else { git::inspect_commit(&exe, &root).unwrap_or_default() }
+            }
+            Err(_) => prior.map(|old| (old.commit.clone(), old.subject.clone())).unwrap_or_default(),
+        };
         report(repo.path.clone(), Report { state, commit, subject, checked: chrono::Local::now().format("%H:%M:%S").to_string() });
         match result {
-            Ok(git::SyncResult::UpToDate) => emit(format!("[GIT] {name}: up to date")),
-            Ok(git::SyncResult::SameTree) => emit(format!("[GIT] {name}: updated history; no file changes")),
-            Ok(git::SyncResult::Updated) => {
+            Ok((git::SyncResult::UpToDate, _)) => emit(format!("[GIT] {name}: up to date")),
+            Ok((git::SyncResult::SameTree, _)) => emit(format!("[GIT] {name}: updated history; no file changes")),
+            Ok((git::SyncResult::Updated, _)) => {
                 emit(format!("[GIT] {name}: fast-forward completed"));
                 if repo.deploy {
                     if !root.join("fxmanifest.lua").is_file() && !root.join("__resource.lua").is_file() {

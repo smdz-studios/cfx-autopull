@@ -68,9 +68,14 @@ fn run(exe: &Path, path: &Path, args: &[&str]) -> Result<String, String> {
 
 pub fn inspect(exe: &Path, path: &Path) -> Result<(String, String, String), String> {
     let branch = run(exe, path, &["branch", "--show-current"])?;
+    let (hash, subject) = inspect_commit(exe, path)?;
+    Ok((branch, hash, subject))
+}
+
+pub fn inspect_commit(exe: &Path, path: &Path) -> Result<(String, String), String> {
     let commit = run(exe, path, &["log", "-1", "--format=%h%n%s"])?;
     let (hash, subject) = commit.split_once('\n').unwrap_or((&commit, ""));
-    Ok((branch, hash.to_owned(), subject.chars().take(180).collect()))
+    Ok((hash.to_owned(), subject.chars().take(180).collect()))
 }
 
 pub fn valid_branch(value: &str) -> bool {
@@ -81,7 +86,12 @@ pub fn valid_branch(value: &str) -> bool {
 #[derive(Debug, PartialEq, Eq)]
 pub enum SyncResult { UpToDate, SameTree, Updated }
 
-pub fn sync(exe: &Path, path: &Path, branch: &str) -> Result<SyncResult, String> {
+#[cfg(test)]
+fn sync(exe: &Path, path: &Path, branch: &str) -> Result<SyncResult, String> {
+    sync_with_head(exe, path, branch).map(|(result, _)| result)
+}
+
+pub fn sync_with_head(exe: &Path, path: &Path, branch: &str) -> Result<(SyncResult, String), String> {
     if !valid_branch(branch) { return Err("Invalid branch name".into()); }
     if path.as_os_str().is_empty() { return Err("Repository directory not configured".into()); }
     let canonical = path.canonicalize().map_err(|_| "Repository directory not found")?;
@@ -98,7 +108,7 @@ pub fn sync(exe: &Path, path: &Path, branch: &str) -> Result<SyncResult, String>
     let remote_ref = format!("refs/heads/{branch}");
     run(exe, &canonical, &["fetch", "--no-tags", "origin", &remote_ref])?;
     let remote = run(exe, &canonical, &["rev-parse", "FETCH_HEAD"])?;
-    if before == remote { return Ok(SyncResult::UpToDate); }
+    if before == remote { return Ok((SyncResult::UpToDate, before)); }
     if run(exe, &canonical, &["branch", "--show-current"])? != branch
         || run(exe, &canonical, &["rev-parse", "HEAD"])? != before
         || !run(exe, &canonical, &["status", "--porcelain", "--untracked-files=normal"])?.is_empty() {
@@ -109,7 +119,7 @@ pub fn sync(exe: &Path, path: &Path, branch: &str) -> Result<SyncResult, String>
     let after = run(exe, &canonical, &["rev-parse", "HEAD"])?;
     if after != remote { return Err("Local branch is ahead of origin; no deployment performed".into()); }
     let after_tree = run(exe, &canonical, &["rev-parse", "HEAD^{tree}"])?;
-    Ok(if before_tree == after_tree { SyncResult::SameTree } else { SyncResult::Updated })
+    Ok((if before_tree == after_tree { SyncResult::SameTree } else { SyncResult::Updated }, after))
 }
 
 #[cfg(test)]

@@ -33,7 +33,7 @@ impl Runtime {
         std::thread::spawn(move || {
             let (lock, wake) = &*worker;
             loop {
-                let (config, password, mode, manual) = {
+                let (config, password, mode, manual, cached) = {
                     let mut state = lock.lock().unwrap();
                     loop {
                         if state.shutdown { return; }
@@ -44,7 +44,7 @@ impl Runtime {
                         if let Some(mode) = mode {
                             state.busy = true;
                             if manual || !state.config.quiet_logs { push(&mut state.logs, "[INFO] Operation started".into()); }
-                            break (state.config.clone(), state.password.clone(), mode, manual);
+                            break (state.config.clone(), state.password.clone(), mode, manual, state.reports.clone());
                         }
                         if state.config.automatic {
                             let delay = state.next.saturating_duration_since(Instant::now());
@@ -58,7 +58,7 @@ impl Runtime {
                 let online = crate::desktop::online();
                 if online {
                     let quiet = config.quiet_logs && !manual;
-                    deploy::run(config, password, mode, |message| {
+                    deploy::run(config, password, mode, &cached, |message| {
                         if quiet && message.starts_with("[GIT] ") && message.ends_with(": up to date") { return; }
                         let mut state = lock.lock().unwrap();
                         push(&mut state.logs, message);
